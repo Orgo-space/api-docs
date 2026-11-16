@@ -16,8 +16,8 @@ survey doubles as a way to grow your contact list.
 organisation: a satisfaction survey, an interest poll, a call for volunteers, a
 sign-up sheet for an activity.
 
-**Replaces** Google Forms or Typeform for members and the public. It has no
-conditional logic, no file-upload questions, and no payment collection.
+**Replaces** Google Forms or Typeform for members and the public. It has
+conditional questions, but no file-upload questions and no payment collection.
 
 <img src="/images/platform/forms/forms-list.png" alt="Forms list showing status filter pills and a grid of form cards with field counts and Published, Draft and Closed status tags" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
 
@@ -79,10 +79,38 @@ another, and never appear on the
 | **True / False** | A switch |
 | **Date** | A calendar date |
 
-There is no file-upload question and no conditional or branching logic. Every
-respondent sees every question in the order you set. For a file, collect it
-through a [custom field](/platform/users/custom-fields) on the profile or
-registration form, or ask for a link to it in a short-answer question.
+The add-question menu also lists **Built-in profile fields** and **Your database
+fields**. Picking a built-in field adds a question already linked to it (see
+[Saving answers to the profile](#saving-answers-to-the-profile)). Three built-in
+fields bring their own question type: **Local center**, which lists your chapters
+and appears when the chapters module is on; **Gender**; and **Profession
+industry**, which appears when the professions module is on. Encrypted,
+admin-only, file and rich-text database fields are not offered.
+
+There is no file-upload question. For a file, collect it through a
+[custom field](/platform/users/custom-fields) on the profile or registration
+form, or ask for a link to it in a short-answer question.
+
+### Conditional questions
+
+A question can be shown only to the people who gave a particular answer earlier
+on. Open the question, and under **Show only if** pick an earlier **Question**
+and the answers that reveal it (**is any of**). The earlier question must be a
+dropdown, multiple choice, checkboxes or true/false question; for checkboxes,
+ticking any one of the chosen answers is enough. The collapsed card then reads,
+for example, *Shown if "Are you a member?" is Yes*.
+
+- Rules can chain. Hiding a question also hides every question that depends on
+  it, whatever their own rules say.
+- A rule with no answer picked does nothing: the question is always shown. The
+  same applies if the question it points at is deleted.
+- Orgo checks the rules again on submit. An answer to a question the respondent
+  was not shown is dropped, not stored.
+- In the **Summary**, a conditional question's response rate counts only the
+  people who were shown it.
+
+Conditions show or hide questions on the one page; there is no jump to another
+page or section.
 
 <img src="/images/platform/forms/form-builder-questions.png" alt="Form builder Questions tab with the header card, a multiple choice question expanded for editing beside collapsed ones, and the floating add-question toolbar" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
 
@@ -172,6 +200,22 @@ respondent on the thank-you page. **The link is valid for 24 hours**; after that
 the form has to be submitted again. Pending responses are counted separately and
 are excluded from the charts, the table, and the export until they are confirmed,
 which is the usual reason a response someone swears they sent is not visible.
+
+### Saving answers to the profile
+
+A question can copy its answer onto the respondent's record. In the question
+editor, **Save the answer to the profile** lists the **Built-in profile fields**
+(local center, first, middle and last name, phone, address, town, postal code,
+country, gender, social links, website, current organization and role,
+profession industry) and **Your database fields** of a matching type.
+
+- The copy happens only when Orgo knows who answered: a signed-in member, a
+  response confirmed through the email link, or a new contact the response
+  created. An anonymous form writes nothing.
+- A non-empty answer replaces what is on file. An empty answer, or one to a
+  hidden question, changes nothing, so a form never blanks a field.
+- On a member, the chapter is only filled in when it is empty, never moved:
+  moving a member's chapter ends their roles there, which a form must not do.
 
 ---
 
