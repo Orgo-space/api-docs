@@ -17,7 +17,7 @@ A family is a named record that groups people who belong together: parents and g
 
 ## How to enable
 
-**Settings** → **Modules** → **Users & Profiles** → **Configuration** → **Family & Relationships**. Requires `ADMIN_TENANT`.
+**Settings** → **Modules** → **Users & Profiles** → **Configuration** → **Family & Relationships**. Only Orgo administrators can change it.
 
 | Setting | What it does |
 |---------|-------------|
@@ -47,12 +47,12 @@ The card shows linked members only while **Enable Family Members** is on, and no
 
 One family per person. A member who is not in a family yet sees **No family yet** and a **Create Family** button, which names the record after them (for example "Maya Marino Family") and makes them the owner. Someone who may not create it sees "No family yet. Contact a national or local administrator to set up your family."
 
-When an administrator creates a family from someone else's profile, Orgo asks what that person's place in it should be: **Parent/Owner** or **Child**. Picking Child creates the family without an owner and adds the person as a child, which is what you want when the responsible adult is not in the system yet.
+A family can be created by its future owner, by a chapter HR manager with rights over that owner's chapter, or by an organization-wide HR manager. HR of an unrelated chapter cannot create a family for someone else's member. When an administrator creates a family from someone else's profile, Orgo asks what that person's place in it should be: **Parent/Owner** or **Child**. Picking Child creates the family without an owner and adds the person as a child, which is what you want when the responsible adult is not in the system yet.
 
 The family owner or an `HR_LOCAL` administrator can rename the family with the pencil next to its name.
 
 <Note>
-Ordinary members can create their own family and can add non-member relatives to it. Adding an existing organization member to a family requires `HR_LOCAL`. Members without that permission see: "For privacy reasons, only chapter or association administrators can add organisation members to a family."
+Ordinary members can create their own family and can add non-member relatives to it. Adding an existing organization member to a family requires a chapter or organization-wide HR manager. Members without that permission see: "For privacy reasons, only chapter or association administrators can add organisation members to a family."
 </Note>
 
 ---
@@ -98,7 +98,7 @@ The button reads **Add Member**. Members without `HR_LOCAL` see the dialog start
 
 Linking an existing member takes effect immediately. There is no request for the other person to accept.
 
-A person can hold only one non-parent membership across all families. If you add someone who is already a child or sibling elsewhere, Orgo asks: "{name} is already a member of "{family}". Move them to this family?" Moving requires permission on the other family too, and a family owner cannot be moved out of the family they own. Parents and guardians are exempt: a parent of several children legitimately appears in each child's family.
+A person can hold only one non-parent membership across all families. If you add someone who is already a child or sibling elsewhere, Orgo asks whether to move them, naming the person and the family they are already in. Moving requires HR rights over the other family too, and a family owner cannot be moved out of the family they own. Parents and guardians are exempt: a parent of several children legitimately appears in each child's family.
 
 Only an `HR_LOCAL` administrator can link an existing account as a child: parents who want to bring their own child into the family register the child instead (see below).
 
@@ -144,6 +144,12 @@ The permission covers only members at Child level in the same family, not other 
 Anyone who can manage the family can remove others with the bin on a row; you cannot remove yourself, and the owner cannot be removed. Removing someone deletes the family link, not their account.
 
 **Delete Family** is a link at the top right of the panel, offered to the family owner and to `HR_LOCAL` administrators. It appears only once every member except the owner has been removed, and asks for confirmation: "Are you sure you want to delete this family? This action cannot be undone and will remove all family members." If anyone else is still in the family the server refuses with "Cannot delete family with other members. Please remove all members first."
+
+---
+
+## Parents and their children's troops
+
+For scouting and other organizations that run troops or similar units, there is a setting, off by default and switched on per organization by Orgo, that lets a verified parent follow the units their children are actively in. With it on, a parent sees and takes part in the events and discussions of those units without becoming a member, and is notified of new ones unless they mute the unit. Drives, rosters, votes and the badge feed stay members-only. Access follows the family link and the child's membership, so a child joining or leaving a troop needs no manual change. Ask Orgo support to turn it on.
 
 ---
 

@@ -1,10 +1,10 @@
 ---
 title: 'Projects'
-description: 'Run projects inside Orgo with tasks, a kanban board, a Gantt timeline and goals'
+description: 'Run projects inside Orgo with tasks, a board, a Gantt timeline and objectives'
 "og:title": 'Projects | Orgo'
-"og:description": 'Run projects inside Orgo with tasks, a kanban board, a Gantt timeline and goals'
+"og:description": 'Run projects inside Orgo with tasks, a board, a Gantt timeline and objectives'
 "twitter:title": 'Projects | Orgo'
-"twitter:description": 'Run projects inside Orgo with tasks, a kanban board, a Gantt timeline and goals'
+"twitter:description": 'Run projects inside Orgo with tasks, a board, a Gantt timeline and objectives'
 ---
 
 A project is a workspace for a piece of work your organisation is delivering. It holds tasks, its own set of task statuses and task types, optional objectives and goals, and its own people and roles. Every project has up to five views: Overview, Tasks, Board, Gantt (when the project uses due dates) and, once it has a description, About. Each person on a project holds one of four roles that decide what they can change.
@@ -13,21 +13,30 @@ A project is a workspace for a piece of work your organisation is delivering. It
 
 **Replaces** a spreadsheet of action items or a standalone task tracker for internal work. It is not a client-facing or billable project tool: there is no time tracking, no budget and no external sharing.
 
-<img src="/images/platform/projects/projects-list.png" alt="Projects page showing Active and Archived tabs and project cards with a coloured tile, a description and a completed task count with a progress bar" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
-
 ---
 
 ## Turning it on
 
-Projects is a module, **off** by default: **Settings** → **Modules** → **Projects** → **Enable Project Management** (`ADMIN_TENANT`). The same switch also enables project groups, described at the end of this page.
+Projects is a module, **off** by default: **Settings** → **Modules** → **Projects** → **Enable Project Management** (organization admins only). The same switch also enables project groups, described at the end of this page.
 
-A **Projects** section then appears in the sidebar listing the projects you can open, with a search box past two. Its label can be renamed in the menu organiser.
+A **Projects** section then appears in the sidebar listing the projects you can open, with a search button once there are more than two. Its label can be renamed in the menu organiser. The sidebar has a button for all projects and a plus button to create one.
 
 <img src="/images/platform/projects/projects-module-config.png" alt="Projects module settings with the Enable Project Management switch turned on and its helper text" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
 
 ---
 
 ## Who can do what
+
+Every person on a project holds one of four fixed roles. Organization admins and HR managers hold the Admin role on every project without being added. The project owner is always an Admin.
+
+| Role | What they can do |
+|------|------------------|
+| **Admin** | Manages settings and people, and has full access to tasks. |
+| **Member** | Creates and edits any task, deletes tasks they created, comments. |
+| **Contributor** | Creates tasks, edits the tasks they created or are assigned to, deletes their own, comments. |
+| **Viewer** | Read only. Can comment if **Viewers can comment** is switched on. |
+
+If someone has access several ways (individually and through a group, say), the highest role wins.
 
 | Action | Who |
 |--------|-----|
@@ -40,7 +49,9 @@ A **Projects** section then appears in the sidebar listing the projects you can 
 
 ## Creating a project
 
-**Projects** → **Create project**. Everything on the form can be changed later in project settings.
+<img src="/images/platform/projects/projects-list.png" alt="The Projects page with its Active and Archived tabs, the My tasks and Create project buttons, and a card per project showing its open task count and progress bar" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
+
+The sidebar plus button, or **Projects** → **Create project**, opens the **New project** form. Most of it can be changed later in project settings.
 
 | Field | What it does |
 |-------|-------------|
@@ -54,7 +65,9 @@ A **Projects** section then appears in the sidebar listing the projects you can 
 
 Saving creates five task statuses: **Backlog**, **To do**, **In Progress**, **Review** and **Done**, with **Done** marked as closed.
 
-### Giving people access
+---
+
+## Giving people access
 
 Owner, individual members and group access stack. Add people and groups under **Settings** → **Members**, using the search box: pick a person or a group, then a role. Only active accounts qualify, and nobody twice. Changing a role, or removing someone, takes effect straight away. `ADMIN_TENANT` and `HR_TENANT` see every project as Admin regardless.
 
@@ -62,7 +75,20 @@ The project header shows a stack of the people with access; click it for the ful
 
 The owner is always an Admin and cannot be removed. To hand the project over, make the new person an Admin first, then use **Change owner**; the previous owner stays an Admin.
 
-<img src="/images/platform/projects/project-settings-members.png" alt="Project settings Members tab showing the project owner, an individual members list with avatars and a group access tag input" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
+<img src="/images/platform/projects/project-settings-members.png" alt="The Members section of project settings listing the owner, the groups that have access and the individual people added, each with the role they hold" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
+
+Under **Settings** → **Members**, **People with access** lists the owner, every group and every individually added person, each with a role. Use **Add** to search people and groups; whatever you add starts as **Member**, and you change the role from the row. Remove access with the bin button. The owner is changed with **Change owner**, which offers the project's other Admins, so make someone an Admin first.
+
+A **What each role can do** table on the same screen shows exactly what each role may do. Two options sit under it:
+
+- **Contributors and viewers see**: **All tasks**, or **Only assigned**, which limits those two roles to tasks they created or are assigned to (plus tasks that block or wait on one of theirs). Use it for volunteers or clients who should not see the whole backlog.
+- **Viewers can comment**: off by default.
+
+Groups that include all members count too: once a group is set to include everyone, every active member gets that group's role on the project.
+
+When you remove a person who still has open tasks on the project, Orgo asks who takes them over (**Reassign open tasks**), or you can leave them unassigned. Someone removed from a project no longer gets task emails for it.
+
+The row of avatars in the project header (**In this project**) shows who is on the project, with a **Manage people and roles** link for Admins.
 
 ### Roles
 
@@ -81,14 +107,18 @@ Roles are fixed, so everyone knows what to expect. A person who reaches the proj
 
 Two options sit under the table:
 
-- **Contributors see** — **All tasks**, or **Only assigned** for volunteers or clients who should not see the whole backlog. With Only assigned, a Contributor sees just the tasks they created or are assigned to, in the lists, the board, the timeline and when opening a task by link.
-- **Viewers can comment** — off by default. When on, a Viewer can reply on tasks but not change them.
+- **Contributors see**: **All tasks**, or **Only assigned** for volunteers or clients who should not see the whole backlog. With Only assigned, a Contributor sees just the tasks they created or are assigned to, in the lists, the board, the timeline and when opening a task by link.
+- **Viewers can comment**: off by default. When on, a Viewer can reply on tasks but not change them.
 
 The interface hides what a role cannot do (a Viewer sees no **Add task** button), and the server refuses it anyway.
 
 ---
 
 ## The project views
+
+Opening a project returns you to the tab you used last in it, and on a first visit to the Overview.
+
+<img src="/images/platform/projects/project-overview.png" alt="A project Overview with the open, overdue, due and unassigned tiles across the top, the Urgent and Needs attention cards on the left, and Workload and Recent activity on the right" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
 
 | Tab | What it shows |
 |-----|--------------|
@@ -102,7 +132,9 @@ The **assignee**, **type** and **objective** filters are shared across Overview,
 
 Dropping files anywhere on a project opens the new task form with those files attached.
 
-<img src="/images/platform/projects/project-overview.png" alt="Project Overview tab with status and priority pie charts, a needs attention panel, recent tasks and a team workload list" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
+<img src="/images/platform/projects/project-board.png" alt="The Board tab with a column per status, task cards carrying their ID, priority, type, due date and checklist progress, and an Add task action at the foot of each column" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
+
+Dropping files anywhere on a project opens a new task with those files attached.
 
 ---
 
@@ -118,7 +150,9 @@ A **goal** sits a level above, for projects with several strands of work; turn o
 The interface and the API swap the two words. What this page calls an *objective* is the `Goal` resource in the [API](/api-reference/introduction), and a *goal* is the `Objective` resource.
 </Note>
 
-<img src="/images/platform/projects/project-goals.png" alt="Objectives and goals screen with two expandable objective sections, each with a colour dot, its goals nested underneath, and add objective and add goal buttons" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
+For bigger projects you can group objectives under **goals**: choose **Group objectives under goals**, then **Add goal**, and move objectives between goals from each row. A goal has a name and a colour. Removing a goal keeps its objectives. Once goals exist, the task filters offer both **Goal** and **Objective**, and tasks can be grouped by goal.
+
+Tasks and the Overview then show progress per objective. The task list can group and filter by objective.
 
 ---
 
@@ -147,7 +181,7 @@ Each **status** has a name, a colour, a **Closed** switch and a circle that show
 
 The same module switch also turns on an older feature that uses the word project. A **project group** is an ordinary group with issue tracking switched on, created from **Issues** → **New**: it gains an **Issues** tab with its own issue statuses and types, lives with the group rather than on the Projects page, and issue tracking can only be set at group creation. See [Issues](/platform/issues).
 
-A project in the sense of this page is a separate record with its own members, tasks, board, Gantt and goals, listed under **Projects** in the sidebar. It can grant access to groups, but it is not one. Starting fresh, use Projects; project groups remain for organisations already tracking issues inside their groups.
+A project in the sense of this page is a separate record with its own people, tasks, board and Gantt, listed under **Projects** in the sidebar. It can grant access to groups, but it is not one. Starting fresh, use Projects; project groups remain for organisations already tracking issues inside their groups.
 
 ---
 
@@ -156,5 +190,5 @@ A project in the sense of this page is a separate record with its own members, t
 - [Tasks](/platform/tasks) - everything a task holds and how the reminders work
 - [Issues](/platform/issues) - the group issue tracker and project groups
 - [Groups](/platform/groups) - the groups a project can grant access to
-- [Permissions](/platform/permissions) - what `ADMIN_TENANT` and `HR_TENANT` unlock
+- [Permissions](/platform/permissions) - what organization admins and HR managers unlock
 - [Notifications](/platform/notifications) - the member-side notification switches

@@ -974,6 +974,16 @@ operations:
             logo: "https://cdn.orgo.space/badges/volunteer-champion.png"
             autoCompleteOnSteps: true
             steps: []
+  # badge_hours is gone: logging hours was replaced by a per-step checklist on
+  # the badge assignment (POST /badge_users/{id}/steps, feat/badge-award-date-step-log).
+  - operationId: recordStep
+    request:
+      "*":
+        summary: "Mark one checklist step completed"
+        value:
+          stepId: 7
+          status: 1
+          note: "Booth shift at the January outreach drive."
 
   # ═══════════════════════════════════════════════════════════════════════════
   # Public listings (no auth)

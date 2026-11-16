@@ -1,24 +1,22 @@
 ---
 title: 'Professional Network'
-description: 'Let members record what they do for a living, browse each other by industry, and connect'
+description: 'Let members record what they do for a living, filter the member list by industry, and connect'
 "og:title": 'Professional Network | Orgo'
-"og:description": 'Let members record what they do for a living, browse each other by industry, and connect'
+"og:description": 'Let members record what they do for a living, filter the member list by industry, and connect'
 "twitter:title": 'Professional Network | Orgo'
-"twitter:description": 'Let members record what they do for a living, browse each other by industry, and connect'
+"twitter:description": 'Let members record what they do for a living, filter the member list by industry, and connect'
 ---
 
-The Professional Network turns your member list into a searchable directory of what people actually do: a headline, an industry, optionally a job title and an area of expertise, and the company they work for. Members browse it by industry or by keyword and send each other connection requests.
+The Professional Network adds what people actually do to their profiles: a headline, an industry, optionally a job title and an area of expertise, and the company they work for. The [Members](/platform/users) list filters by industry, and members send each other connection requests.
 
 **Built for** business networks, alumni associations, chambers of commerce, and any community whose members want to find each other by expertise.
 **Replaces** a spreadsheet of "who knows about what" and a separate LinkedIn group.
-
-<img src="/images/platform/professions/professional-network-directory.png" alt="Professional network page with the interests and industry lists in the left column, each row showing its member count, next to a grid of member cards with name and profession headline" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
 
 ---
 
 ## How to access
 
-The directory lives at `/professional-network`. It is not in Orgo's default sidebar, so add a **Professional network** item through the [Menu Organizer](/platform/customization/menu-organizer). Clicking an industry on someone's profile also lands here, pre-filtered. Being signed in is the only requirement, subject to [Who can see whom](#who-can-see-whom). Admins configure it under **Settings** → **Modules** → **Professions**, which requires `ADMIN_TENANT`.
+Profession data appears on each member's profile, and the industry filter on the [Members](/platform/users) list. There is no separate directory page. Admins configure it under **Settings** → **Modules** → **Professions**, which only Orgo administrators can change.
 
 ---
 
@@ -41,23 +39,23 @@ Headline, sector and the current-organisation fields are not switches here. They
 
 ## What members fill in
 
-The **Profession** tab on a profile shows only the fields you have enabled. Members edit their own; an admin needs `ADMIN_LOCAL` or higher over that member.
+The **Profession** tab on a profile shows only the fields you have enabled. Members edit their own; an admin needs chapter admin rights or higher over that member.
 
 <img src="/images/platform/professions/profile-profession-tab.png" alt="Profession tab of a member profile with profession headline, job and expertise pickers, industry, a public private non-governmental sector choice and a Current profession card" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
 
 | Field | Enabled by | Notes |
 |---|---|---|
-| **Profession headline** | Profile form | Free text. The line under the name in the directory, and the only field the keyword search looks at. |
+| **Profession headline** | Profile form | Free text. The first line of the profile's profession block. |
 | **Profession job** | *Enable Job Information* | Global catalogue. **Other** shows a free-text box. |
 | **Profession expertise** | *Enable Expertise* | Same pattern, with its own **Other** box. |
-| **Profession industry** | *Enable Industry Tracking* plus the profile form's *Profession industry* row, both required | Drives the industry filter. |
+| **Profession industry** | *Enable Industry Tracking* plus the profile form's *Profession industry* row, both required | Drives the industry filter on the Members list. |
 | **Profession sector** | Profile form | Public, Private or Non-governmental. |
 | **Current company/organization name** | Profile form | Heads the **Current profession** card. |
 | **Current Company/organization website** | Profile form | Rendered as a link on the company name. |
 | **Current role in company/organization** | Profile form | |
 
 <Note>
-The billing fields on the same tab (company identifier, legal name, address, commerce registry number) are for invoicing, not for the directory. See [Companies](/platform/users/companies).
+The billing fields on the same tab (company identifier, legal name, address, commerce registry number) are for invoicing, not part of the profession profile. See [Companies](/platform/users/companies).
 </Note>
 
 <Warning>
@@ -66,17 +64,9 @@ The three company fields are shown as one **Current profession** block, and that
 
 ---
 
-## Browsing the directory
+## Filtering members by industry
 
-Unfiltered, the directory lists every active member with a profession headline, newest profession update first. Your own card comes first, carrying **Add profession** and **Add industry** prompts while yours is empty. Cards show photo, name, user type, headline, industry, a supporter badge if the member subscribed to your support product, and a LinkedIn icon when their LinkedIn URL is set.
-
-Three filters, which combine:
-
-| Filter | What it matches |
-|---|---|
-| **Search by profession** | The headline text, and nothing else. |
-| **Industry** | One industry, each listed with its member count. |
-| **Interests** | Appears only once you designate a [custom field](/platform/users/custom-fields) as the interest field under **Settings** → **Modules** → **Users & Profiles** → **Custom Fields**. Only dropdown, checkbox and radio fields are eligible. |
+The [Members](/platform/users) list shows a **Profession** filter while both **Enable Professions Module** and **Enable Industry Tracking** are on. It lists your enabled industries with their member counts. Who may open the Members list at all is decided by **Who Can See Members in General Groups**; see [Privacy Settings](/platform/users/privacy-settings).
 
 ---
 
@@ -91,7 +81,7 @@ Unticking hides an industry without deleting it, and members who already picked 
 The job and expertise catalogues are read-only global reference data: you cannot add to them or hide entries.
 
 <Note>
-Every write on this screen, creating, renaming, deleting and the bulk enable and disable buttons, is refused unless your account carries the tenant administrator **role**. An admin who holds `ADMIN_TENANT` as a permission rather than as the role can open the screen and read the list, and gets Access Denied on the buttons.
+Every write on this screen, creating, renaming, deleting and the bulk enable and disable buttons, is refused unless your account carries the **Orgo administrator** flag. An admin who holds the organization admin permission without that flag can open the screen and read the list, and gets Access Denied on the buttons. See [Permissions](/platform/permissions).
 </Note>
 
 ---
@@ -168,24 +158,13 @@ Recommendations are deliberately not based on profession. Industry, expertise, j
 
 **Individual privacy.** Each member has a **Profession & social media** toggle in their privacy settings. Set to admin-only, it blanks their headline and industry for everyone except tenant admins, HR staff, and staff in their own local center. The organisation-wide default is **Settings** → **Modules** → **Users & Profiles** → **Privacy Defaults**. Signed-out visitors never see profession data. See [Privacy Settings](/platform/users/privacy-settings).
 
-**Directory visibility.** **Who Can See Members in General Groups**, under **Privacy & Visibility** in the same module, applies here too. Raised above ordinary members, plain members can still browse and filter by industry, but keyword and interest filters are refused and recommendations fall back to their own local center.
+**Connections.** An accepted connection lifts these limits between the two members: a connected member can open your profile even when it is private or limited to shared local centers. Contact details work the other way round: a regular member sees another member's email, phone and social links only when they are connected, whatever the profession toggle says. See [Privacy Settings](/platform/users/privacy-settings#connections-and-contact-details).
 
 ---
 
 ## Common questions
 
 <AccordionGroup>
-  <Accordion title="A member filled in their profession but does not appear. Why?">
-    The unfiltered directory lists only members who have a **Profession
-    headline** and status Active. Industry, job title and expertise on their own
-    do not put anyone in the list, which is the usual cause: the member filled
-    in the pickers and skipped the free-text line.
-
-    A useful way to confirm it: filter by their industry. The industry filter
-    drops the headline requirement, so someone who appears under their industry
-    but not in the unfiltered list is missing a headline and nothing else.
-  </Accordion>
-
   <Accordion title="The Profession tab is missing from a profile">
     The tab renders only when there is something to put on it. It needs
     **Enable Professions Module** on, plus at least one available field, which
@@ -195,19 +174,6 @@ Recommendations are deliberately not based on profession. Industry, expertise, j
     Switching the module on while every field is off leaves the tab empty and
     hidden. Check the [profile form](/platform/users/profile-fields) as well as
     the module screen.
-  </Accordion>
-
-  <Accordion title="Searching by profession returns an access error">
-    That is **Who Can See Members in General Groups**, under **Privacy &
-    Visibility**, set above ordinary members. The rule is about which member
-    lists a plain member is allowed to pull, not about the professional network
-    as such, and it hits the keyword and interest filters because those ask for
-    a list of members with no group or industry attached.
-
-    Two things still work for those members: browsing unfiltered and filtering
-    by industry. So the practical workaround is to pick an industry first and
-    then type in the search box, since the request then carries the industry and
-    is allowed. Guests are refused in every case.
   </Accordion>
 
   <Accordion title="A member cannot send a connection request and the Connect button is not there">
@@ -260,13 +226,13 @@ Recommendations are deliberately not based on profession. Industry, expertise, j
     out of suggestions long before the 50-suggestion ceiling.
   </Accordion>
 
-  <Accordion title="I disabled an industry and members who chose it now show a blank industry">
-    Expected. Unticking an industry removes it from the pickers and from the
-    directory's industry list, but the value stays on the member records that
-    already had it. Cards resolve the name from the enabled list, so those
-    members show an empty industry line rather than the old name.
+  <Accordion title="I disabled an industry and members who chose it no longer appear in the filter">
+    Unticking an industry removes it from the pickers and from the Members
+    list's industry filter, but the value stays on the member records that
+    already had it, and their profiles still show it. Those members can no
+    longer be found through the filter.
 
-    Tick it back on to make the name reappear, or edit those members onto an
+    Tick it back on to make them findable again, or edit those members onto an
     industry you kept. Deleting is only possible for industries you created
     yourself, which is the safer reason to disable rather than delete.
   </Accordion>
@@ -274,9 +240,7 @@ Recommendations are deliberately not based on profession. Industry, expertise, j
   <Accordion title="We want to track skills as well">
     Skills are separate: **Enable Skills Field**, on the same **Profile
     Settings** screen, adds a Skills custom field seeded with a predefined
-    catalogue. It is not part of the Professions module and does not appear in
-    the directory filters, so use expertise if you want people to be findable by
-    it here.
+    catalogue. It is not part of the Professions module.
   </Accordion>
 </AccordionGroup>
 
@@ -285,7 +249,6 @@ Recommendations are deliberately not based on profession. Industry, expertise, j
 ## Related
 
 - [Profile Fields](/platform/users/profile-fields) for adding the headline, sector and company fields
-- [Custom Fields](/platform/users/custom-fields) for designating the interest field
 - [Privacy Settings](/platform/users/privacy-settings) for what members can hide
-- [Members](/platform/users) for the main member directory and its filters
+- [Members](/platform/users) for the member list and its filters, industry included
 - [Companies](/platform/users/companies) for company records and billing details

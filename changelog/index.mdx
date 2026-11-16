@@ -3,41 +3,6 @@ title: "Changelog"
 description: "What's new in ORGO platform"
 ---
 
-<Update label="November 2026">
-**New Features**
-
-**Events**
-- **A New Events List**: Switch between a list grouped by day with a **Next up** card, and a month calendar. Filter by **Show only** (registered, not registered, hosted by you, online, local or unit events), type, status and SDG: [Events](/platform/events#the-events-list).
-- **Search Events Near a ZIP Code**: US organizations can show events within 10 to 250 miles (or kilometers) of a ZIP code: [Events](/platform/events#search-by-location).
-- **Sync to My Calendar**: One private link that Google, Apple or Outlook Calendar subscribe to once and keep current with the events you host or are registered for. **Create a new link** retires a link that was shared by mistake: [Events](/platform/events#sync-to-my-calendar).
-- **Your Time Next to the Event's**: When an event runs in another timezone, the page shows its own time with the venue's city and, below it, **For you** in your account's timezone. Picking a location now sets the event's timezone to the venue's: [Events](/platform/events#times-and-timezones).
-- **Page Background**: Give an event page a color, a free photo from Pixabay or your own upload, set from the form or from the event page itself: [Create Event](/platform/events/create-event#page-background).
-- **Add or Invite Many People at Once**: Search members or type emails, collect up to 50 people to add straight to the list (with guest tickets) or 10 to invite by email. The work runs in the background, and **Add all members** shows who it reaches first: [Attendance](/platform/events/attendance#adding-people).
-- **A Program Builder With Stages**: Build the schedule across stages, assign speakers, and see clashes (two sessions on one stage, or one speaker in two places) before attendees do: [Program](/platform/events/event-app-feed#building-the-program).
-- **Checkout Color**: Set the color of the ticket picker and checkout buttons for the whole organization, with a per-event override: [Branding](/platform/organisation/branding#checkout-color).
-
-**Members**
-- **A Shorter Welcome Screen**: A new member sees only the steps that apply: missing required profile fields, a summary card each for privacy, notifications and timezone with the privacy defaults already on, and documents to sign. The timezone starts from the device: [Member profile](/platform/users/member-profile#first-sign-in).
-
-**Companies**
-- **Public Company Directory**: Publish your companies as a list, cards or a map, on a public page, an embed or your website. Choose whether companies opt in and which membership status they need: [Companies](/platform/users/companies#public-directory).
-- **Company Fields**: Ask every company your own questions, use the answers as filters and choose which ones are public: [Companies](/platform/users/companies#company-fields).
-- **Company Media**: Each company page can show featured audio, featured video and a gallery of up to 12 photos: [Companies](/platform/users/companies#company-media).
-
-**API & MCP**
-- **Event Endpoints**: `GET /calendar-feed` returns your private subscription link and `POST /calendar-feed/reset` replaces it. `POST /events/{uuid}/attendees-bulk` adds or invites up to 50 or 10 people and answers 202, and `GET /events/{uuid}/invite-audience` shows who a bulk add reaches. Events list filters `near` (ZIP) with `radius` (miles), `registered`, `online` and `unitKind`; events carry `meetProvider`, and event types a `position`: [API Reference](/api-reference/introduction).
-
-**Improvements**
-
-**Events**
-- **Reorder Event Types**: Drag types into the order they appear in the form and the filter: [Event Types](/platform/events/event-types).
-- **Join Meeting Button**: Online events show a button named after Zoom, Google Meet or Microsoft Teams. On ticketed events the link appears once a person has registered.
-
-**Companies**
-- **Who Administers Companies**: Creating companies and managing them without belonging to them now needs `HR_TENANT`. The **Who can create companies** setting is gone, so members and chapter admins no longer create companies: [Companies](/platform/users/companies#roles-inside-a-company).
-
-</Update>
-
 <Update label="October 2026">
 **New Features**
 
@@ -60,10 +25,81 @@ description: "What's new in ORGO platform"
 **Help Desk**
 - **Tickets in the Task List**: The Support page uses the same list and side panel as project tasks: [Help Desk](/platform/help-desk#the-ticket-list).
 
+- **Tickets Synced With Intercom**: Help desk tickets and their statuses stay in step with Intercom: [Help Desk](/platform/help-desk).
+
 **API & MCP**
 - **Company Vote Electorate**: Votes carry `electorate` (`company_voting_representatives` for a company vote) and a read-only `electorateFrozenAt`, and `GET /vote_collections/{id}/electorate` lists the voters of a company vote, 50 per page: [API Reference](/api-reference/introduction).
 - **Project Endpoints**: Change a member's role (`PATCH /projects/{uuid}/members/{userId}`), list who is on a project, reorder statuses, types, goals and objectives, count tasks per status, and move a task in the manual order. Tasks carry `number` and `reference`, and projects carry `taskKey`, `myRole` and `roleCapabilities`: [API Reference](/api-reference/introduction).
 - **Orgo MCP Brought Up to Date**: The assistant integration now knows the full current API, including the project operations above: [Orgo MCP](/platform/mcp).
+
+**Members & Profiles**
+- **Rebuilt Member Profile**: The profile has been redesigned around a header that carries the member's status, membership and fee at a glance, with the rest split into tabs rather than one long page: [Members](/platform/users).
+- **Parents Follow Their Children's Troops**: A parent sees the events and discussions of the troops their children belong to, without being a member of them: [Family Members](/platform/users/family-members).
+- **Merging Carries Permissions and Notifications**: Merging two records now brings the kept account the permissions and notification settings of the one being merged away: [Merging Duplicates](/platform/users/merging-duplicates).
+
+**Projects & Tasks**
+- **Rebuilt Projects**: Each project now opens on an Overview of what needs attention, beside a board, a Gantt timeline and a written guide: [Projects](/platform/projects).
+- **Objectives and Goals**: Group a project's work into phases, pick an objective when adding a task, and filter or group the task list by objective or goal: [Projects](/platform/projects).
+- **Filter Tasks by Several Assignees**: The task list filters on more than one person at a time: [Tasks](/platform/tasks).
+- **Preview Task Attachments**: Photos and videos on a task open in a gallery rather than downloading: [Tasks](/platform/tasks).
+
+**Events**
+- **Private Events**: An event can be reachable by link only, so it stays off the public list and the events page: [Create an Event](/platform/events/create-event).
+- **Agenda on Event Templates**: A template now carries its agenda and its cover, so an event created from it arrives with the programme already in place: [Event Templates](/platform/events/event-templates).
+- **Smarter Invite Search**: The invite box suggests the event's own people and flags anyone already on the list: [Attendance](/platform/events/attendance).
+
+**Payments & Fees**
+- **Annual Recurring Donations**: Offer a yearly recurring gift beside the monthly one, per product: [Donations](/platform/fees/donations).
+- **Donations That Count Towards Membership**: A donation can earn membership, judged once and kept: [Donations](/platform/fees/donations).
+- **Mark a Payment Refunded Outside Stripe**: Record that a bank transfer or cash payment was refunded, which Stripe never saw: [Record a Payment](/platform/fees/record-payment).
+- **Filter Payments by Method**: The payments list filters by how the money arrived, and fee payments carry a card filter and a paid-per-year count: [Membership Fees](/platform/fees/fees).
+- **See What a Fee Payment Covers**: Fee payments show, and filter by, the chapters and units they cover: [Member Fees](/platform/local-group-fees/member-fees).
+
+**Analytics**
+- **Communication Analytics**: A tab for your own channels: who is active, how often posts are seen and opened, how newsletters performed, and the best time to post: [Communication Analytics](/platform/communication-analytics).
+- **Donations Credited to the Chapter the Donor Picked**: Chapter analytics reflect the chapter a donor chose at the payment page: [Insights](/platform/insights).
+
+**Reports**
+- **More to Report On**: Member and contact tags, the voting representative, and a company's address, town and country are all available as columns: [Reports](/platform/reports).
+
+**Companies**
+- **Secondary Address**: A company can carry a second address with its own postal code, and it is printed on invoices: [Companies](/platform/users/companies).
+- **Associate Members and Titles**: Add someone to a company as an associate rather than a seat holder, and give any member an optional title: [Companies](/platform/users/companies).
+- **Paid Companies Only on the Public Map**: The public company map can be limited to companies whose membership is paid: [Companies](/platform/users/companies).
+- **Company Voting Representatives**: A company vote is cast by its voting representatives, one vote per person: [E-Voting](/platform/e-voting).
+
+**Emails**
+- **One Design for Every Email**: Every email Orgo sends was rewritten on a single design, with new copy in eleven languages, and the wording you had saved still fills its placeholders: [Emails](/platform/emails).
+- **Edit an Email Where You Read It**: Templates are editable in place, and event emails carry a one-click RSVP: [Emails](/platform/emails).
+- **Stop Sending to Dead Addresses**: Addresses that bounce or complain are suppressed, and every organization now sends through the bulk pipeline: [System Emails](/platform/emails/system-emails).
+
+**Newsletter**
+- **One Row Per Recipient in the Stats Export**: The export lists each recipient and what they did, rather than totals: [Newsletter](/platform/newsletter).
+- **Chapter Newsletters Stay Inside Their Reach**: A chapter newsletter can only address the chapters its sender actually reaches: [Newsletter](/platform/newsletter).
+
+**Lists**
+- **Adhesion and Renewal Filters**: Build a list on adhesion status, pending, successful or rejected, and on membership renewal: [Lists](/platform/users/lists).
+- **Chapter Admins Manage Their Own Lists**: A chapter admin creates and manages the lists of their chapters: [Lists](/platform/users/lists).
+
+**Discussions**
+- **Ordered by Recent Activity**: Forum topics sort by their most recent activity rather than when they were posted: [Discussions](/platform/discussion).
+
+**Badges**
+- **Award Dates and Step History**: A badge is dated when it was earned, and each step keeps its own history: [Badges](/platform/badges).
+- **Filters on the Badge Log**: Filter the log by unit, member and user type, and search the badge setup lists: [Badges](/platform/badges).
+
+**Groups**
+- **The Creator of a Role Group Is a Member**: Whoever creates a role group belongs to it and can leave it: [Role Groups](/platform/groups/role-groups).
+- **Owners Keep Their Groups in View**: A group owner keeps their groups in the list, and an organization can limit which chapters a role group spans: [Groups](/platform/groups).
+- **Logo and Description for Units**: A unit carries its own logo and description, edited from its page: [Units](/platform/groups/units).
+
+**Sign-in**
+- **Sign In With Your Own Identity Provider**: Connect Okta, Microsoft Entra ID, Google Workspace, Keycloak or any other OpenID Connect provider, verify your email domain, and optionally require it: [Single Sign-On](/platform/single-sign-on).
+- **Sign in with Apple**: Added to the social sign-in options, including in the native apps: [Integrations](/platform/integrations).
+- **Confirm an Email by Signing In**: Verifying a login code also confirms the address it was sent to.
+
+**Forms**
+- **Save an Answer to the Postal Code**: A form question can write straight to the member's postal code: [Forms](/platform/forms).
 
 **Improvements**
 
@@ -72,6 +108,20 @@ description: "What's new in ORGO platform"
 - **Priorities**: The scale is Urgent, High, Medium and Low. Tasks that were Lowest now read as Low.
 - **Last Tab Remembered**: Each member lands on the project tab they used last.
 - **Safer Deletes**: Deleting a status or type that tasks still use asks where to move them; the API answers 409 until `moveTo` is given.
+
+**Everywhere**
+- **12-Hour Clock for US Organizations**: Times read as AM and PM in the application, in emails and on PDFs.
+
+**Events**
+- **Reminders Greet by First Name**: And anyone registered is reminded a day ahead.
+- **Voucher Discounts Capped at the Order**: A percentage voucher can no longer discount more than the order is worth: [Ticketing](/platform/events/ticketing).
+
+**Members**
+- **Adhesion List Filtered by Status**: The list opens on active members and filters by status: [Adhesion](/platform/users/adhesion).
+
+**Importing**
+- **Fee Tier by Name**: A member import matches the membership fee tier by its name: [Importing Data](/platform/customization/import).
+- **Fee Dates Recalculated After a Payment Import**: Member fee dates are recomputed when a payment import finishes or is rolled back: [Importing Data](/platform/customization/import).
 
 </Update>
 
@@ -205,7 +255,7 @@ description: "What's new in ORGO platform"
 
 **Payments & Fees**
 - **VAT on Fees and Products**: Membership, registration fee and VAT are now itemised separately on the payment breakdown, the invoice and the invoice email, with the rate set per membership level: [VAT & Registration Fees](/platform/fees/vat).
-- **Advance Payment Window**: Choose how far ahead of expiry a fee may be paid — a number of months for yearly fees, a number of days for monthly ones. A member whose membership is not currently covered can still pay for the next period outside that window.
+- **Advance Payment Window**: Choose how far ahead of expiry a fee may be paid: a number of months for yearly fees, a number of days for monthly ones. A member whose membership is not currently covered can still pay for the next period outside that window.
 - **Fee Tier per Year**: The tier you pick on a chapter's member fees table is now dated, so a member can move to a different tier next year without repricing the periods they have already paid: [Member Fees Table](/platform/local-group-fees/member-fees).
 - **Record a Payment Taken Outside Orgo**: A **Record payment** button on a member's payments tab logs a bank transfer, cash or cheque against a product, with the date it was actually taken. Fixed-price products lock the amount to the price: [Recording a Payment Made Outside Orgo](/platform/fees/record-payment).
 - **Invoice for a Fee Already Paid**: Generate an invoice for a membership fee payment that was recorded earlier, instead of only at the moment of payment: [Invoices](/platform/fees/invoices).
@@ -227,7 +277,7 @@ description: "What's new in ORGO platform"
 - **Non-Anonymous Votes**: Run a vote where administrators can see how each person voted. Voters are told before they cast a ballot, results open into an individual view, and a per-voter CSV export replaces the anonymous one. Anonymity is frozen once ballots exist, so a vote advertised as anonymous can never be turned: [E-Voting](/platform/e-voting).
 
 **Newsletter**
-- **Per-Recipient Statistics Export**: **Export CSV** on a campaign's Report tab gives one row per recipient per recorded action — delivered, opened, clicked, bounced, complained, unsubscribed, rejected and failed: [Newsletter](/platform/newsletter).
+- **Per-Recipient Statistics Export**: **Export CSV** on a campaign's Report tab gives one row per recipient per recorded action (delivered, opened, clicked, bounced, complained, unsubscribed, rejected and failed): [Newsletter](/platform/newsletter).
 - **One-Click Unsubscribe**: Campaign emails now carry one-click unsubscribe headers, so the Unsubscribe button mail clients show beside the sender works without opening the message.
 
 **Chapters**
