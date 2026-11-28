@@ -86,7 +86,7 @@ A person can belong to more than one company, but in two different ways:
 |---|---|---|
 | How many companies | One | Any number |
 | Takes a seat | Yes | No |
-| Roles (Primary Contact, Voting Representative) | Yes | No |
+| Roles (Primary Contact, Voting Representative, your own company roles) | Yes | No |
 | Covered by the company's fee | Yes: inherits its validity date | No: keeps whatever their own primary company or own payments give them |
 | Shown on their profile as | **Primary company** | **Associate member of** |
 
@@ -193,7 +193,7 @@ The card does not show the company's member count, valid-until date or status. T
 
 ## Roles inside a company
 
-Roles are stored per primary membership; a person may hold several. Associates cannot hold any.
+Roles are stored per primary membership; a person may hold several. Associates cannot hold any, and neither can a contact without an account: the role menu works only on members with an account.
 
 | Role | What it grants |
 |---|---|
@@ -201,8 +201,23 @@ Roles are stored per primary membership; a person may hold several. Associates c
 | **Primary Contact** | Edits the company, manages members and invitations, pays. At most one per company |
 | **Voting Representative** | Casts the company's vote in a [company vote](/platform/e-voting#company-votes). At most one per company |
 | **Financial Rep** | Legacy. Same rights as Primary Contact, but it can no longer be assigned from the interface |
+| Your own roles | Whatever you name them, such as Delegate or Substitute. See [Company roles](#company-roles) |
 
-Roles are ticked or unticked from a member's menu. Assigning Primary contact or Voting representative takes it from whoever held it before, in the same action. A company always keeps at least one Primary contact.
+Roles are ticked or unticked from a member's menu, which lists the system roles first and your own roles after them. Assigning Primary contact or Voting representative takes it from whoever held it before, in the same action. A company always keeps at least one Primary contact.
+
+### Company roles
+
+**Settings** → **Modules** → **Companies** → **Roles** lists the system roles, tagged **Orgo platform**, and the roles your organization adds with **Add role**. Managing them requires `ADMIN_TENANT`.
+
+| Option | What it does |
+|---|---|
+| Name | Unique in your organization, up to 100 characters. The system role words used in imports (MEMBER, PRIMARY, FINANCIAL, REP, REPRESENTATIVE and the like) are reserved |
+| **One per company** | At most one member of a company holds it: assigning it takes it from the previous holder |
+| **Assigned by the primary contact** | The company's Primary Contact can assign it too. Without it, only organization admins can |
+
+Drag roles to set the order they are listed in. Deleting a role removes it from every member who holds it.
+
+A company role is a label: it grants no permission and does not change what the person can do in the company. Its uses are to describe people and to pick them out, for example to [import the voters of a custom list from companies](/platform/e-voting#importing-voters-from-companies) by role.
 
 `HR_TENANT` creates companies and can view, edit, and manage members and payments on any company in the organization without belonging to it. `ADMIN_TENANT` includes it.
 
@@ -310,6 +325,8 @@ Only **Active** and **Pending** companies with a plan and a renewal date are rem
 
 **Settings** → **Customization** → **Import** offers **Companies** (with membership details) and **Company Members** (assigning users to companies with roles), both gated on the module being active. Example CSV files are linked next to each.
 
+In a Company Members file, the `role` column takes several roles separated by commas, in any case: the system roles, `MEMBER` for a plain member, and the names of your own [company roles](#company-roles). A row naming a role that does not exist fails with `Unknown company role`, so create the roles before importing.
+
 ---
 
 ## Common questions
@@ -348,5 +365,5 @@ Only **Active** and **Pending** companies with a plan and a renewal date are rem
 - [Record a Payment](/platform/fees/record-payment) - payments taken outside the platform
 - [VAT](/platform/fees/vat) - how VAT is added to a fee price
 - [Contacts](/platform/contacts) - non-member records that can hold a company seat
-- [E-voting](/platform/e-voting) - company votes and the voting representative
+- [E-voting](/platform/e-voting) - company votes, the voting representative, and voters imported by company role
 - [Permissions](/platform/permissions) - what organization-wide HR managers and organization admins can do

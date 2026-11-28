@@ -1,10 +1,10 @@
 ---
 title: 'E-Voting'
-description: 'Run elections, motions and polls with timed ballots, anonymous or attributed voting, and live results'
+description: 'Run elections, motions and polls with timed ballots, majority rules, quorum, and anonymous or attributed voting'
 "og:title": 'E-Voting | Orgo'
-"og:description": 'Run elections, motions and polls with timed ballots, anonymous or attributed voting, and live results'
+"og:description": 'Run elections, motions and polls with timed ballots, majority rules, quorum, and anonymous or attributed voting'
 "twitter:title": 'E-Voting | Orgo'
-"twitter:description": 'Run elections, motions and polls with timed ballots, anonymous or attributed voting, and live results'
+"twitter:description": 'Run elections, motions and polls with timed ballots, majority rules, quorum, and anonymous or attributed voting'
 ---
 
 <script type="application/ld+json">{`
@@ -15,31 +15,11 @@ description: 'Run elections, motions and polls with timed ballots, anonymous or 
   "applicationCategory": "BusinessApplication",
   "applicationSubCategory": "Membership Management Software",
   "operatingSystem": "Web, iOS, Android",
-  "description": "Orgo E-Voting runs elections, motions and polls with multi-question ballots, timed voting windows, one-vote-per-person enforcement, optional live results, anonymous or attributed ballots, and a per-ballot integrity code voters can verify after the vote closes.",
-  "offers": {
-    "@type": "Offer",
-    "priceSpecification": {
-      "@type": "PriceSpecification",
-      "priceCurrency": "EUR"
-    }
-  },
-  "provider": {
-    "@type": "Organization",
-    "name": "Orgo Informatics",
-    "url": "https://orgo.space"
-  },
-  "audience": {
-    "@type": "BusinessAudience",
-    "audienceType": "Membership organizations, professional associations, political parties, youth organizations, alumni networks, trade unions, faith communities, advocacy groups, and federated nonprofits"
-  }
-}
-`}</script>
-
-Orgo E-Voting runs elections, motions and polls on a timed ballot, with one vote per person and results the whole organisation can watch.
+  "description": "Orgo E-Voting runs elections, motions and polls on a timed ballot, with one vote per person and results the whole organisation can watch.
 
 **Built for** organisations that hold statutory elections or democratic votes, including professional associations, trade unions, political parties, cooperatives and other member-governed bodies.
 
-**Replaces** paper ballots and show-of-hands counts at general assemblies. It does not interpret your bylaws: Orgo reports raw counts and percentages, and has no quorum or majority threshold setting.
+**Replaces** paper ballots and show-of-hands counts at general assemblies. Orgo can count a yes/no question under a simple or two-thirds majority and show whether a quorum was reached, but it does not interpret the rest of your bylaws: casting votes, proxies and weighted votes stay with your organisation.
 
 <img src="/images/platform/voting/vote-list.png" alt="Voting list showing live, draft, upcoming and finished votes with question count, target group and a turnout bar per vote" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
 
@@ -53,23 +33,26 @@ Orgo E-Voting runs elections, motions and polls on a timed ballot, with one vote
 
 Open **Voting** and select **New voting**, shown to organization admins and organization HR managers. The vote opens as a full page rather than a dialog, with **Save draft** and **Publish** in its top bar.
 
-<img src="/images/platform/voting/vote-create.png" alt="New voting page with the question written and two options under it, the single and multiple answer toggle, the Who is voting choice of group, private or company vote, start and end scheduling with a timezone, and the anonymous voting, hide voters list and real-time results switches" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
+<img src="/images/platform/voting/vote-create.png" alt="New voting page with the question written and two options under it, the single and multiple answer toggle, the Who is voting choice of group, custom list or company vote, start and end scheduling with a timezone, and the anonymous voting, hide voters list and real-time results switches" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
 
 <Steps>
   <Step title="Write the question and its options">
-    A question needs at least one option; options can be added, deleted and dragged into order.
+    A question needs at least one option; options can be added, deleted and dragged into order. **Yes / No / Abstain** fills a question with those three options in one click, already marked for a majority rule.
   </Step>
   <Step title="Pick the answer type">
-    **Single answer** shows radio buttons and accepts exactly one option. **Multiple answers** shows checkboxes and accepts any number, but at least one.
+    **Single answer** shows radio buttons and accepts exactly one option. **Multiple answers** shows checkboxes and accepts at least one; **Most answers a voter can pick** caps how many, and is left empty for no limit.
   </Step>
   <Step title="Add more questions if you need them">
     **Add another question** makes it a multi-question ballot, one question per board seat for example. Voters answer every question in one submission; a partial ballot is rejected. Two or more questions also require a vote title, which becomes its name in the list.
   </Step>
   <Step title="Set the window">
-    Start and end dates are optional and carry a timezone you pick per vote. With no start date voting opens on publish; with no end date it stays open until every eligible voter has voted or an administrator closes it.
+    **Starts**: **Now** (voting opens on publish) or **Schedule**. **Ends**: **When closed** (open until every eligible voter has voted or an administrator closes it), **On date**, or **After** a number of minutes for a [countdown](#countdown-votes). Dates carry a timezone you pick per vote.
   </Step>
-  <Step title="Choose who votes and save">
-    Pick the audience, then **Save draft** to keep it hidden, or **Publish** to make it live or upcoming and notify voters.
+  <Step title="Choose who votes and how results are counted">
+    Pick the audience under **Who is voting?**, then the [Results](#results-settings) and [Privacy](#privacy-settings) settings.
+  </Step>
+  <Step title="Save or publish">
+    **Save draft** keeps it hidden. **Publish** makes it live or upcoming and notifies voters.
   </Step>
 </Steps>
 
@@ -81,25 +64,53 @@ The **Who is voting?** cards set eligibility.
 
 | Audience | Who is eligible |
 |---|---|
-| **Group vote** | Everyone in the selected group. With no group selected, every active member of the organisation. For a local group, its members. For a role group, everyone bound to it. For a regular group, everyone with a role in it that has not ended. |
-| **Private vote** | Only the members the vote creator adds by name. The creator is added automatically when the vote is created. |
+| **Group vote** | The active members of the selected group. With no group selected, every active member of the organisation. For a local group, its members. For a role group, everyone bound to it. For a regular group, everyone with a role in it that has not ended. |
+| **Custom list** | Only the voters on the vote's own list, added by hand or imported. See [Custom list](#custom-list). |
 | **Company vote** | One vote per voting representative of a member company. Offered to organization admins when the Companies module is on. See [Company votes](#company-votes). |
 | **Event attendees** | Set automatically when you start the vote from an event. Eligible attendees are those invited or fully registered, and not cancelled. Pending approval, waiting list and awaiting payment are excluded. |
 
-On a private vote only the creator can add or remove voters, using the member search in the Participation panel and only while the vote is still editable. A voter who has already cast a ballot cannot be removed.
+### Fee status
 
-### Company votes
+Group votes and company votes have a **Fee status** choice, shown when the Payments and Fees module is on:
 
-For organizations whose members are companies rather than people, a **Company vote** puts the ballot in the hands of each company's **Voting representative**, set on the company record.
+- **Any**: members (or companies) count whatever their fee status.
+- **Active only**: only members paid through the vote's start date, or exempt from the fee, can vote. On a company vote, only companies paid through the start date. With no start date, the date you publish counts.
 
-| Rule | Detail |
-|---|---|
-| Who is eligible | The voting representative of every company whose status is active and whose membership is paid through the vote's start date. A company that has not paid that far ahead is left out. |
-| How many votes a company gets | One. A company has a single voting representative: assigning the role to somebody else takes it off the previous holder automatically. |
-| Someone representing several companies | Still one vote. Being the voting representative of three companies does not give three ballots. |
-| When the roll is fixed | The list is worked out live while the vote is a draft or still upcoming, so changes to companies and representatives keep flowing in. It is frozen once, at the moment the vote starts, and later changes to companies or representatives do not affect a vote already running. |
+A company vote starts on **Active only**, every other vote on **Any**. The choice is locked once the vote is published.
 
-Because the roll is only frozen when voting opens, get the representatives and the company fee records right **before** the start time. See [Companies](/platform/users/companies) for setting a voting representative.
+### When the voter list is fixed
+
+On a group vote and a company vote, the list is worked out live until **24 hours before the start**, so changes to groups, roles, companies and payments keep flowing in. At that point Orgo copies the list once and it never changes again: whoever was on it keeps their vote, and anyone who qualifies later has none. A vote with no start date, or published less than 24 hours before its start, fixes its list when you publish it. Voters who qualified between publishing and the freeze are notified when the list is fixed.
+
+The Participation panel says which state it is in: **Live list. It is fixed 24 hours before the start**, or **List fixed** with the date. Event votes and custom lists do not use this freeze.
+
+---
+
+## Custom list
+
+A custom list vote is open only to the people on its list. The creator is added automatically when the vote is created, and a vote needs at least one other voter to be published. The list can be changed only while the vote is still editable; a voter who has already cast a ballot cannot be removed.
+
+| Way in | What it does | Who |
+|---|---|---|
+| **Add voters** | Search members by name and add them one by one | The vote's creator and its [moderators](#moderators) |
+| **Import → From a file** | A CSV with `email`, `first_name` and `last_name`. Voters are matched by email; an email no member has gets a member account, and nobody is emailed. A row for an inactive account is imported with a warning, since that person cannot sign in to vote | The Orgo administrator, on desktop |
+| **Import → From companies** | Adds the members of your companies that match the filters you pick. See below | The Orgo administrator, on desktop, with company voting filters on |
+
+The example CSV is linked in the import dialog. A row repeating an email already in the file, or a person already on the list, is skipped.
+
+Each voter on the list shows where they came from: **Added manually**, **From a file** or **From companies**. **Show imports** lists the vote's imports, and each one can be **rolled back** until the vote starts: that removes the voters it added and the member accounts it created.
+
+### Importing voters from companies
+
+Turn it on at **Settings → Modules → Voting → Company voting filters enabled**, offered when the [Companies](/platform/users/companies) module is on. **Import → From companies** then opens a filter with:
+
+- **Roles in the company**: the system roles (Primary Contact, Voting Representative) and your own [company roles](/platform/users/companies#roles-inside-a-company), such as Delegate.
+- **Company fields** marked **Use as a filter**, such as a party category or a sector.
+- **Country** and **Companies**.
+
+Filters of different kinds narrow the result; values ticked inside one filter widen it. Only active members with an account, in companies whose status is **Active**, are matched; contacts without an account are not. Primary and associate members both count, and a person matching through several companies is added once. The footer shows how many members match and how many already vote before you add them. Nobody is emailed.
+
+**Duplicate** copies a custom list's voters into the new draft.
 
 ---
 
@@ -111,25 +122,62 @@ The voters are the **Voting Representatives** of your companies. Someone is on t
 
 - they hold the **Voting Representative** role on a company membership that has not ended;
 - their account is active;
-- the company is active and its fee is paid through the vote's start date. With no start date, the date you publish counts.
+- the company is active and, with **Fee status** on **Active only**, its fee is paid through the vote's start date.
 
-Each representative has one vote, even when they represent several companies. A company with two voting representatives has two votes.
+A company has a single voting representative: assigning the role to somebody else takes it off the previous holder. Someone representing several companies still has one vote.
 
-**The list is live until the vote starts, then fixed.** Until the start, the list follows every change: a new representative, a role moved to someone else, a company that lapses or pays. When the vote starts, Orgo copies the list once and it never changes again. Whoever represented a company at that moment keeps their vote, and a representative appointed afterwards has none. The list is fixed within about a minute of the start, or at once when you publish a vote whose start has already passed. Representatives appointed between publishing and the start are notified when the list is fixed.
+The list is live until 24 hours before the start, then fixed (see [When the voter list is fixed](#when-the-voter-list-is-fixed)), so get the representatives and the company fee records right before then. Each voter is shown with their company. Until the list is fixed, only the vote's creator, its moderators and `HR_LOCAL` on the vote can read it; everyone else sees **The voter list is shown 24 hours before the start**. The voting list marks these votes **Company vote** with the number of eligible voters.
 
-The Participation panel says which state it is in: **Live list. It is fixed when the vote starts**, or **List fixed when the vote started** with the date. Each voter is shown with their company. Only the vote's creator and `HR_LOCAL` on the vote can read the live list; everyone else sees **The voter list is shown when the vote starts**. The voting list marks these votes **Company vote** with the number of eligible voters.
-
-The voters come only from the companies, so you cannot add, remove or import voters by hand on a company vote. **Duplicate** copies the questions and options but not the voters: the copy builds its own list and fixes it when it starts.
+The voters come only from the companies, so you cannot add, remove or import voters by hand on a company vote. **Duplicate** copies the questions and options but not the voters: the copy builds its own list. To pick voters by company role or company field instead, for example several delegates per company, use a [custom list imported from companies](#importing-voters-from-companies).
 
 ---
 
 ## Settings
 
+### Results settings
+
 | Setting | What it controls |
 |---|---|
-| **Real-time results** | Voters see running totals while voting is live. Off means results appear only after the vote closes. |
-| **Hide voters list** | Hides who has and has not voted from ordinary voters. Chapter HR managers over the vote's group, and anyone above them, still see it. Leave it off and every eligible voter sees the roster and each person's voted or pending state. |
+| **Majority** | **None**, **Simple** or **Two thirds**. See [Majority and outcome](#majority-and-outcome). |
+| **Quorum** | **None**, a **%** of the eligible voters, or a **Number** of voters. Informative only: the Participation panel marks it **Reached** or **Not reached**, and the vote runs and counts either way. |
+| **Publish results by hand** | When voting ends, only the vote's managers see the results. Voters see them once a manager selects **Publish results**, which cannot be undone. |
+| **Real-time results** | Voters see running totals while voting is live. Off means results appear only after the vote closes. Unavailable while **Publish results by hand** is on. |
+
+### Privacy settings
+
+| Setting | What it controls |
+|---|---|
 | **Anonymous voting** | On by default. See [Anonymity](#anonymity-and-integrity). Changeable only while the vote is an unpublished draft with no ballots cast. |
+| **Hide voters list** | Hides who has and has not voted from ordinary voters. Chapter HR managers over the vote's group, and anyone above them, still see it. Leave it off and every eligible voter sees the roster and each person's voted or pending state. |
+
+### Majority and outcome
+
+With a majority rule, each option of a single-answer question gets a **Counts as**: **In favour**, **Against**, **Abstention**, **Blank vote**, or **Not counted**. Multiple-answer questions cannot be used with a majority rule.
+
+Only votes in favour and against are **valid votes**; abstentions and blank votes are not. The results show the outcome under each question:
+
+| Rule | Adopted when |
+|---|---|
+| **Simple** | Votes in favour outnumber votes against. An equal count shows **Tie: the President's casting vote decides**, which happens outside the platform. |
+| **Two thirds** | At least two thirds of the valid votes are in favour. |
+
+A question with no valid votes shows **No valid votes**. A question gets an outcome only when exactly one option counts as in favour and at least one as against; otherwise it shows counts and percentages only, as it does with **Majority** on **None**.
+
+---
+
+## Moderators
+
+A vote's creator can hand the running of it to other people. **Moderators** are set on the vote's edit page once it has been saved, with **Add moderators** (up to 50 active members of your organisation) and **Remove moderator**. The owner, organization admins and chapter HR managers over the vote's group can change the list, from the edit page, so while the vote can still be edited.
+
+A moderator runs the vote as its owner does: they edit it and its questions, add or remove voters on a custom list, publish, close, extend a countdown, publish results by hand, share, duplicate, archive and export, and see the results of a closed vote before they are published. They see the vote in their list while it is still a draft, whichever group it is for. Two things stay with the owner and administrators: deleting the vote, and changing its moderators.
+
+| Rule | Detail |
+|---|---|
+| Voting | Being a moderator does not make someone a voter. Add them to the voter list if they should vote |
+| Who sees them | Everyone who can see the vote sees the moderators' names under its title, and they are printed on the vote's PDF report |
+| Duplicate | The copy keeps the moderators. A moderator who duplicates a vote becomes the owner of the copy |
+| Audit | Every moderator added or removed is recorded in the [activity log](/platform/logs), with who made the change (Settings → Developers → Logs) |
+| Imports | Importing voters stays with the Orgo administrator; a moderator adds voters by hand |
 
 ---
 
@@ -140,15 +188,19 @@ The voters come only from the companies, so you cannot add, remove or import vot
 | **Draft** | Being set up. Not visible to voters, not shareable. |
 | **Upcoming** | Published with a start date in the future. Voters see the questions and options but cannot answer yet. |
 | **Live** | Voting is open. |
-| **Finished** | The end date has passed, an administrator closed the vote, or every eligible voter has voted. Results are final. |
+| **Finished** | The end date has passed, an administrator closed the vote, or every eligible voter has voted. Results are final; with **Publish results by hand**, voters see them once they are published. |
 
 A vote is editable only while it has no ballots and is neither live nor finished, so questions and options can still be corrected during **Upcoming**. Once it goes live the question builder is locked, dates included.
 
-**Close voting** appears only on a live vote with no end date, and only for people who can manage it; a vote with an end date runs until that moment. **Archive**, offered once a vote is finished, hides it from the default list; the **Archived** checkbox above the list brings archived votes back. **Duplicate** copies the questions, options and, on a private vote, the eligible voters into a new draft named "Copy ..." with no results and a fresh one-hour window that you then adjust.
+**Close voting** appears on a live vote with no end date or with a countdown, for people who can manage it (the owner, a [moderator](#moderators) or an administrator); a vote with a fixed end date runs until that moment. **Archive**, offered once a vote is finished, hides it from the default list; the **Archived** checkbox above the list brings archived votes back. **Duplicate**, in the actions menu, copies the questions, options and, on a custom list, the voters into a new draft named "Copy ..." with no results and a fresh one-hour window that you then adjust.
 
 <Warning>
   A published vote cannot be reverted to draft, and questions cannot be edited once it is live. If you find a serious mistake, close the vote and duplicate it into a corrected one.
 </Warning>
+
+### Countdown votes
+
+**Ends → After** a number of minutes (1 minute to 7 days) turns the vote into a countdown: the end time is set when the vote opens, at publish or at the scheduled start. While it is live, the vote page shows **Time left**. Managers can add a minute with **+1 min**, which works only while the vote is open, or close it early with **Close voting**.
 
 ---
 
@@ -158,9 +210,11 @@ A vote is editable only while it has no ballots and is neither live nor finished
 
 An eligible member answers every question and selects **Vote now**. The confirmation panel offers an **Integrity verification** code to copy and keep. Voting twice is refused.
 
-The Participation panel shows turnout as a percentage plus Voted, Pending and Eligible counts, and the roster below it lists every eligible voter with their Voted or Pending state. The three counts double as filters, so clicking **Pending** narrows the roster to the people who have not answered yet. Orgo sends no voting reminders, so use that list to follow up through a [newsletter](/platform/newsletter) or a message.
+The Participation panel shows turnout as a percentage plus Voted, Pending and Eligible counts, the quorum when one is set, and the roster below it lists every eligible voter with their Voted or Pending state. The three counts double as filters, so clicking **Pending** narrows the roster to the people who have not answered yet. Orgo sends no voting reminders, so use that list to follow up through a [newsletter](/platform/newsletter) or a message.
 
-Results are bars with the count and percentage per option, per question, including options with zero votes. Percentages are shares of the answers recorded for that question, so a multiple-answer question divides them across selections rather than per voter. They appear once the vote closes, or immediately if **Real-time results** is on; live pages update as ballots arrive and **Refresh** forces a reload. **Fullscreen** presents the results with your organisation's logo, for a projector at a general assembly.
+Results are bars with the count and percentage per option, per question, including options with zero votes. Percentages are shares of the answers recorded for that question, so a multiple-answer question divides them across selections rather than per voter. With a majority rule, the outcome and the number of valid votes appear under the question. Results appear once the vote closes (or once they are published, with **Publish results by hand**), or immediately if **Real-time results** is on; live pages update as ballots arrive and **Refresh** forces a reload.
+
+**Fullscreen** presents the vote with your organisation's logo, for a projector at a general assembly. Managers keep their controls there: **+1 min** and **Close voting** on a countdown, and **Publish results** once a hand-published vote has closed.
 
 <img src="/images/platform/voting/vote-results.png" alt="Finished two question funding vote showing per-option result bars with counts and percentages next to the participation panel" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
 
@@ -168,6 +222,8 @@ On a finished vote the actions menu offers two CSV downloads:
 
 - **Export results**: on an anonymous vote, one row per recorded answer with the question, the answer and that ballot's integrity seal, and no voter names. On a non-anonymous vote the same button downloads the per-voter file instead.
 - **Export voter list**: one row per eligible voter with name, email and a yes or no for having voted, plus a company column when the Companies module is on. Offered on anonymous votes.
+
+**Report**, beside them on desktop, downloads a PDF record of the closed vote: the voting window, its moderators, eligible voters, turnout, quorum and, per question, the total for each answer, the valid votes, the majority rule and the outcome. It names no voter, also on a non-anonymous vote. On a vote whose results are published by hand, it is offered once they are published.
 
 ---
 
@@ -203,7 +259,7 @@ Start a vote from an event and it is bound to that event's attendees for its who
 
 **Share** in the actions menu mints a stable link and QR code that you can show fullscreen for a room to scan. It appears only while the vote is live, and only for people who can manage it; draft votes cannot be shared. The link routes to the vote page, or to the Event App for an event vote, and asks anyone not signed in to log in first. It does not grant eligibility: the rules above still decide who may vote.
 
-Publishing a vote sends a notification: to the listed voters on a private vote, to the attendees on an event vote, and to the organisation or the selected group's audience on a group vote. Closing a vote sends a second one. Each reaches the member in the app, and by email when that member's **Voting / Polls** preference is set to Instant. The organisation default for new members is **Email Notifications: Votes** under Notification Defaults. See [Notifications](/platform/notifications).
+Publishing a vote sends a notification: to the listed voters on a custom list, to the attendees on an event vote, and to the voter list on a group or company vote. Closing a vote sends a second one. Each reaches the member in the app, and by email when that member's **Voting / Polls** preference is set to Instant. The organisation default for new members is **Email Notifications: Votes** under Notification Defaults. See [Notifications](/platform/notifications).
 
 ---
 
@@ -213,12 +269,16 @@ Publishing a vote sends a notification: to the listed voters on a private vote, 
 |---|---|
 | See the Voting section and vote | Any member who is eligible for the vote |
 | Create a vote | Organization admins, organization HR managers |
-| Edit, publish, close, archive, duplicate, export | Organization admins, the vote's creator, or a chapter HR manager over the vote's group |
-| Add or remove voters on a private vote | The vote's creator |
+| Edit, publish, close, extend, publish results, archive, duplicate, export, download the report | Organization admins, the vote's creator, its moderators, or a chapter HR manager over the vote's group |
+| Delete a vote, add or remove its moderators | Organization admins, the vote's creator, or a chapter HR manager over the vote's group |
+| See the results of a closed vote before they are published | The vote's creator, its moderators, or a chapter HR manager over the vote's group |
+| Add or remove voters by hand on a custom list | The vote's creator and its moderators |
+| Import voters into a custom list, or roll an import back | The Orgo administrator |
+| Turn on company voting filters | The Orgo administrator |
 | Create or duplicate a company vote | Organization admins, with the Companies module on |
-| Read the live voter list of a company vote | The vote's creator, or a chapter HR manager over the vote's group |
+| Read a company or group vote's live voter list | The vote's creator, its moderators, or a chapter HR manager over the vote's group |
 | See the voters list when **Hide voters list** is on | Chapter HR managers over the vote's group, and above |
-| See Individual results on a non-anonymous vote | Organization admins, the vote's creator, or a chapter HR manager over the vote's group, after it closes |
+| See Individual results on a non-anonymous vote | Organization admins, the vote's creator, its moderators, or a chapter HR manager over the vote's group, after it closes |
 | Attach a vote to an event | The event owner, or an event manager for that event's chapter |
 | Turn the module on or off | The Orgo administrator |
 
@@ -230,23 +290,39 @@ See [Permissions](/platform/permissions) for what each level means.
 
 <AccordionGroup>
   <Accordion title="A member says they cannot vote">
-    Check the audience: on a group vote they must be in the group with an active role, on a private vote on the voter list, on an event vote invited or fully registered and not cancelled. Then check the status: an upcoming vote refuses ballots, and a member who already voted sees their own answers instead of the ballot.
+    Check the audience: on a group vote they must be an active member of the group, on a custom list on the list, on an event vote invited or fully registered and not cancelled. On a group or company vote, check that they were on the list when it was fixed 24 hours before the start, and the **Fee status** choice. Then check the status: an upcoming vote refuses ballots, and a member who already voted sees their own answers instead of the ballot.
   </Accordion>
 
   <Accordion title="A company representative cannot vote">
-    On a company vote the list is fixed when the vote starts. They need to have held the **Voting Representative** role then, on a company that was active and paid through the start date. A representative appointed after the start has no vote; if that is wrong, close the vote and duplicate it so the copy builds a new list.
+    On a company vote the list is fixed 24 hours before the start. They need to have held the **Voting Representative** role then, on a company that was active and, with **Active only**, paid through the start date. A representative appointed later has no vote; if that is wrong, close the vote and duplicate it so the copy builds a new list.
+  </Accordion>
+
+  <Accordion title="We need several delegates per company to vote">
+    A company vote gives one vote per voting representative. Create a [company role](/platform/users/companies#roles-inside-a-company) such as Delegate, assign it, then run a custom list vote and **Import → From companies** filtered on that role.
   </Accordion>
 
   <Accordion title="The vote closed before the end date">
-    A vote also closes once the number of ballots equals the number of eligible voters. On a group vote that count is recalculated live, so it moves as members join or leave the group.
+    A vote also closes once the number of ballots equals the number of eligible voters.
   </Accordion>
 
   <Accordion title="I need to fix a question on a vote that is already live">
     You cannot. Close it, use **Duplicate**, correct the copy and publish that, telling voters why.
   </Accordion>
 
-  <Accordion title="Our bylaws require a two thirds majority. Can Orgo enforce it?">
-    No. Orgo has no quorum or threshold setting. It reports counts and percentages, and your organisation applies its own rule and records the outcome.
+  <Accordion title="Our bylaws require a two thirds majority. Can Orgo apply it?">
+    Yes, for single-answer questions: set **Majority** to **Two thirds** and mark what each option counts as. Abstentions and blank votes are left out of the count. Rules beyond that, such as a majority of all members or a casting vote, your organisation applies from the counts.
+  </Accordion>
+
+  <Accordion title="Does a vote below quorum stop?">
+    No. The quorum is an indicator only. The vote runs and counts, and the Participation panel shows **Not reached**.
+  </Accordion>
+
+  <Accordion title="Voters say the vote is over but they see no results">
+    The vote uses **Publish results by hand**. A manager checks the results and selects **Publish results**, on the vote page or in fullscreen.
+  </Accordion>
+
+  <Accordion title="Someone else needs to run the vote on the day">
+    Make them a [moderator](#moderators) on the vote's edit page. They can open, extend, close and publish it from the vote page or fullscreen, without being given a wider permission.
   </Accordion>
 
   <Accordion title="Where did a finished vote go?">
@@ -260,7 +336,7 @@ See [Permissions](/platform/permissions) for what each level means.
 
 - [Events](/platform/events) for attaching a vote to a general assembly or conference
 - [Event App](/platform/events/event-app) for in-event voting on a phone
-- [Companies](/platform/users/companies) for the Voting Representative role that company votes use
+- [Companies](/platform/users/companies) for the Voting Representative role and the company roles a custom list can be imported by
 - [Groups](/platform/groups) for the groups a vote can be scoped to
 - [Notifications](/platform/notifications) for how members are told a vote opened
 - [Permissions](/platform/permissions) for the roles named on this page
