@@ -94,11 +94,12 @@ A custom list vote is open only to the people on its list. The creator is added 
 |---|---|---|
 | **Add voters** | Search members by name and add them one by one | The vote's creator and its [moderators](#moderators) |
 | **Import → From a file** | A CSV with `email`, `first_name` and `last_name`. Voters are matched by email; an email no member has gets a member account, and nobody is emailed. A row for an inactive account is imported with a warning, since that person cannot sign in to vote | The Orgo administrator, on desktop |
+| **Import → From a list** | Adds the members of a [saved list](/platform/users/lists), static or dynamic, as it is at that moment: a dynamic list is not followed afterwards. Active and inactive members are added; contacts and anyone else are skipped, and the dialog says how many. Nobody is emailed | The Orgo administrator, on desktop |
 | **Import → From companies** | Adds the members of your companies that match the filters you pick. See below | The Orgo administrator, on desktop, with company voting filters on |
 
 The example CSV is linked in the import dialog. A row repeating an email already in the file, or a person already on the list, is skipped.
 
-Each voter on the list shows where they came from: **Added manually**, **From a file** or **From companies**. **Show imports** lists the vote's imports, and each one can be **rolled back** until the vote starts: that removes the voters it added and the member accounts it created.
+Each voter on the list shows where they came from: **Added manually**, **From a file**, **From a list** or **From companies**. **Show imports** lists the vote's imports, and each one can be **rolled back** until the vote starts: that removes the voters it added and the member accounts it created.
 
 ### Importing voters from companies
 
@@ -111,6 +112,12 @@ Turn it on at **Settings → Modules → Voting → Company voting filters enabl
 Filters of different kinds narrow the result; values ticked inside one filter widen it. Only active members with an account, in companies whose status is **Active**, are matched; contacts without an account are not. Primary and associate members both count, and a person matching through several companies is added once. The footer shows how many members match and how many already vote before you add them. Nobody is emailed.
 
 **Duplicate** copies a custom list's voters into the new draft.
+
+### Saving the voters as a list
+
+**Save as list** turns the vote's current voters into a new organisation-wide static [list](/platform/users/lists), named after the vote unless you type another name. Use it to reuse a delegate roll for the next vote (with **Import → From a list**), for a newsletter, or to keep a record of who was eligible. The list is a snapshot: later changes to the voters do not change it, and deleted members are left out.
+
+It is offered on a custom list at any stage, and on a group or company vote once its list is fixed, to people who run the vote and also manage organisation-wide lists (organization HR or communication managers). It is not offered when the vote has only one voter, or when its voters are exactly one list imported unchanged, since that list already exists.
 
 ---
 
@@ -274,6 +281,7 @@ Publishing a vote sends a notification: to the listed voters on a custom list, t
 | See the results of a closed vote before they are published | The vote's creator, its moderators, or a chapter HR manager over the vote's group |
 | Add or remove voters by hand on a custom list | The vote's creator and its moderators |
 | Import voters into a custom list, or roll an import back | The Orgo administrator |
+| Save the voters as a list | People who can run the vote and also hold `HR_TENANT` or `COMMUNICATION_TENANT` |
 | Turn on company voting filters | The Orgo administrator |
 | Create or duplicate a company vote | Organization admins, with the Companies module on |
 | Read a company or group vote's live voter list | The vote's creator, its moderators, or a chapter HR manager over the vote's group |
