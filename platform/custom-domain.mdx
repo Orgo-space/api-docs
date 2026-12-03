@@ -19,47 +19,91 @@ By default your community lives at `yourorg.orgo.space`. A custom domain moves i
   Requires the **Orgo administrator** flag on your account. Every action on this page enforces it server side, not just the menu.
 </Note>
 
-<img src="/images/platform/custom-domain/custom-domain-start.png" alt="Custom Domain setup page showing the before-you-start checklist and the App host field" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
-
 ---
 
 ## Before you start
 
-The page states four things up front, and all four matter:
+You need four things in place. Checking them first is what keeps setup to the 10 minutes the page promises.
 
-- You need DNS access at your domain's **apex** (for example `acme.com`), not just at the subdomain.
-- Setup takes about 10 minutes of your time. Validation afterwards is not instant.
-- Your old URL keeps working: once the new domain goes live, `yourorg.orgo.space` redirects to it automatically.
-- TLS is free and renewed for you.
+- **The Orgo administrator flag** on your own account.
+- **DNS access at your domain's apex** (for example `example.org`), not just at the subdomain. Every record Orgo asks for goes in the apex zone.
+- **A subdomain you are not using for anything else**, such as `members.example.org`. The apex itself (`example.org`) is rejected, and Orgo resolves the apex using the public suffix list, so `community.example.co.uk` correctly resolves to `example.co.uk`.
+- **Your organization's contact email on that same domain**, for example `office@example.org`. This one is easy to miss and expensive to get wrong: see step 1.
 
-Two rules are enforced when you submit. **It must be a subdomain**: `members.acme.com` is accepted, `acme.com` is rejected, and Orgo resolves the registrable apex using the public suffix list, so `community.acme.co.uk` correctly resolves to `acme.co.uk`. **One setup at a time**: cancel a running setup before starting another.
+Your old address keeps working throughout. Once the new domain goes live, `yourorg.orgo.space` redirects to it automatically, and the TLS certificate is free and renewed for you.
 
 ---
 
-## The setup sequence
+## Setting it up
 
 <Steps>
+  <Step title="Put your contact email on the new domain">
+    Open [Organization Info](/platform/organisation/organisation-info) and check the organization's contact email. If you want Orgo's mail to go out from your own domain, that address must be on the domain you are about to connect (or a subdomain of it) **before** you start.
+
+    Orgo looks at the contact email exactly once, on the check where your email records first verify, and never again. An address on another domain at that moment stays unverified, and changing it afterwards does not fix it on its own: support has to re-run the promotion for you.
+  </Step>
+  <Step title="Open Custom Domain">
+    Go to **Settings → Customization → Custom Domain**. With no setup in progress, the page shows a short introduction, the **Before you start** checklist and an **App host** field.
+
+    <img src="/images/platform/custom-domain/custom-domain-start.png" alt="Custom Domain setup page showing the before-you-start checklist and the App host field" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
+  </Step>
   <Step title="Enter the host and start">
-    Type the address, for example `community.acme.com`; the page previews the final URL. **Start setup** immediately requests a wildcard TLS certificate for `*.<your apex>`, creates a sender identity for the same apex, and points that identity's bounce address at `bounce.<your apex>`.
+    Type the full address members will use, for example `members.example.org`. A line under the field previews the final URL, so check it before you go on.
+
+    <img src="/images/platform/custom-domain/custom-domain-host-entered.png" alt="App host field filled in with members.example.org, the preview line reading Your community will be available at https://members.example.org, and the Start setup button" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
+
+    Choose **Start setup**. Orgo immediately requests a wildcard TLS certificate for `*.<your apex>`, creates an email sender identity for the same apex, and points that identity's bounce address at `bounce.<your apex>`.
+
+    If the host is refused, the reason appears under the field:
+
+    | Message | What to do |
+    |---|---|
+    | Custom domain must be a subdomain (e.g. community.acme.com), not an apex domain. | Add a label in front, such as `members.` |
+    | Custom domain is not a valid hostname | Check for a typo, a space, or `https://` pasted in front |
+    | A custom domain setup is already in progress for this tenant. Cancel it before starting a new one. | Only one setup runs at a time. Cancel the current one first |
+    | This domain is already in use by another organization. | The domain is held by another Orgo organization. Contact support |
+  </Step>
+  <Step title="Wait while Orgo provisions">
+    For a few seconds the page shows **Setting your domain up** while the certificate and sender identity are requested. A progress bar across the top tracks the four stages: **Provision**, **Add DNS records**, **Validation** and **Live**.
+
+    <img src="/images/platform/custom-domain/custom-domain-provisioning.png" alt="Custom Domain page in the Provisioning stage: the host name with its status tag, the four-step progress bar on Provision, and the Setting your domain up spinner in place of the records" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
+
+    You do not need to stay on the page. The records are kept, and they are there whenever you come back.
   </Step>
   <Step title="Add the DNS records">
-    Once both requests come back, the status becomes **Awaiting DNS** and two record groups appear, **Domain Validation** and **Email Setup**. If Orgo recognises your DNS provider, a panel above them offers to do it for you (see below). Otherwise, add every record exactly as shown at your DNS provider. Use **Copy all as text** or **Download as CSV** rather than retyping.
+    The progress bar moves to **Add DNS records**, the status reads **Add the DNS records below to begin validation**, and the records appear in two groups: **Domain Validation** and **Email Setup**. There are two ways to publish them.
+
+    **If your DNS provider supports automatic setup**, a panel reading **Your DNS is on** and the provider's name appears above the records, and both groups start collapsed:
+
+    <img src="/images/platform/custom-domain/custom-domain-auto-dns.png" alt="Custom Domain page with the automatic DNS panel reading Your DNS is on Cloudflare, with Add certificate record, Add domain record and Add email records buttons above the collapsed record groups" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
+
+    Choose **Add certificate record**, **Add domain record** and **Add email records** in turn. Each one takes you to your provider's own page to review that set of records and confirm it. Nothing changes until you approve it there, and when the provider sends you back Orgo checks for the records straight away. If the automatic setup cannot start, the page says so, and you add the records by hand instead.
+
+    **Otherwise, add them by hand.** Both groups are open, with every record listed:
+
+    <img src="/images/platform/custom-domain/custom-domain-awaiting-dns.png" alt="Custom Domain page waiting for DNS: the Domain Validation group with two CNAME records and the Email Setup group with three DKIM CNAMEs, the bounce MX and TXT records and the recommended DMARC record, all Pending, followed by the SPF advice panel and the Copy all as text, Download as CSV and Cancel setup buttons" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
+
+    Create each record at your DNS provider exactly as shown. Every name and value has a copy icon beside it, and **Copy all as text** or **Download as CSV** gives you the whole set at once, which is the safer route if someone else manages your DNS. Never retype a DKIM token: they are unique to your domain.
+
+    Before you save, read [The two record groups](#the-two-record-groups) below. It covers the three places provider forms most often turn a correct record into a wrong one: the zone, the MX priority, and the quotes around TXT values.
   </Step>
-  <Step title="Wait for detection">
-    Orgo checks for the records on its own. The page refreshes every 10 seconds while setup is running, and **Check now** forces an immediate check.
+  <Step title="Wait for validation">
+    You do not have to tell Orgo the records are there. It checks on its own, and the page refreshes every 10 seconds while setup is running. **Check now** forces an immediate check, which is worth doing right after you save your records.
+
+    As records are found, their badge changes from **Pending** to **Verified** and the counter beside each group goes up. The progress bar moves to **Validation** and the status to **Validating DNS** as soon as either the certificate or the email identity has verified.
+
+    <img src="/images/platform/custom-domain/custom-domain-validating.png" alt="Custom Domain page in Validating DNS: the progress bar on Validation, the certificate record Verified and the domain CNAME still Pending, and in Email Setup the three DKIM records Verified with the two bounce records Pending" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
+
+    The records do not all turn green together. Typically the certificate record and the three DKIM records verify within minutes. The CNAME for your host is marked Verified only once the domain has actually gone live, and the two bounce records can take longer and never hold anything up. See [Status reference](#status-reference) for how often Orgo checks if you leave it alone.
   </Step>
-  <Step title="Live">
-    When the certificate is issued and your CNAME actually resolves to the Orgo target, the domain starts serving and the old address begins redirecting.
+  <Step title="Your domain is live">
+    When the certificate is issued, your host's CNAME resolves to Orgo, and the email identity has verified, the page changes to a confirmation:
+
+    <img src="/images/platform/custom-domain/custom-domain-active.png" alt="Custom Domain page once live: members.example.org is live, with the Open your community button, the View DNS records disclosure and the Remove custom domain link" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
+
+    Use **Open your community** to check the new address, ideally in a private window. Your records stay available under **View DNS records**. Leave every one of them in place: the host CNAME carries your traffic, the validation record is what lets the certificate renew, and the DKIM records sign your mail. What else changes at this point is covered in [Going live, and what changes](#going-live-and-what-changes).
   </Step>
 </Steps>
-
----
-
-## Let your DNS provider add the records
-
-As soon as you enter the domain, Orgo looks up who hosts its DNS. For providers that support automatic setup, a panel reading **Your DNS is on** and the provider's name appears with up to three buttons: **Add certificate record**, **Add domain record** and **Add email records**. Each sends you to your provider's own page to review one set of records and confirm it. Nothing changes until you approve there, and you come back to this page afterwards. Orgo's checks then pick the records up like any others.
-
-If the automatic setup cannot start, the page says so and you add the records by hand. You can also ignore the panel: **Prefer to add them yourself? The exact records are below.**
 
 ---
 
@@ -79,6 +123,8 @@ Proves you own the domain so the certificate can be issued, and points traffic a
 ### Email Setup
 
 Authorises Orgo to send mail signed as your domain, and makes that mail authenticate as yours rather than as Amazon's.
+
+<img src="/images/platform/custom-domain/custom-domain-email-records.png" alt="Email Setup group showing the three DKIM CNAME records, the bounce MX and TXT records and the DMARC record marked Recommended, with the SPF advice panel offering a merged value below" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
 
 | Type | Name | Value | What it is |
 |---|---|---|---|
@@ -148,15 +194,21 @@ Otherwise, the next automatic check adds the bounce configuration to your existi
 
 ## Status reference
 
-| Status | Meaning | What you do |
-|---|---|---|
-| **Provisioning** | The certificate and sender identity are being requested. Records appear here shortly. | Wait |
-| **Awaiting DNS** | Records are ready to be added at your provider. | **Add the records** |
-| **Validating DNS** | Your records are being checked. Usually minutes once they exist. | Wait |
-| **Active** | The domain serves your community and email is signed by your domain. | Nothing |
-| **Failed** | Setup hit an error. | **Retry**, or contact support if it recurs |
+The status tag beside your host name and the progress bar under it always agree. The tag wording is what you see on screen; this page calls the second one **Awaiting DNS** for short.
 
-Awaiting DNS is the only status that needs you.
+| Status tag | Progress bar | Meaning | What you do |
+|---|---|---|---|
+| **Provisioning** | Provision | The certificate and sender identity are being requested. Records appear shortly. | Wait |
+| **Add the DNS records below to begin validation** | Add DNS records | Records are ready to be added at your provider. | **Add the records** |
+| **Validating DNS** | Validation | At least one side has verified and Orgo is waiting for the rest. | Wait, or use **Check now** |
+| **Active** | All four complete | The domain serves your community and email is signed by your domain. | Nothing |
+| **Failed - retry to try again** | Provision marked failed, whichever stage it was | The certificate could not be issued. | Read the error line, fix the cause, then **Retry** |
+
+Awaiting DNS is the only status that needs you, apart from Failed.
+
+A failed setup shows the reason in red under the host name, followed by **Retry** next to **Cancel setup**. The reason is the code AWS Certificate Manager returned, such as `CAA_ERROR`; the [troubleshooting](#troubleshooting) entries below explain the common ones.
+
+<img src="/images/platform/custom-domain/custom-domain-failed.png" alt="Custom Domain page in the Failed state, showing the ACM failure code CAA_ERROR under the host name, the first progress step marked as failed, and the Retry and Cancel setup buttons" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
 
 **The 7-day limit.** A setup that sits in Awaiting DNS or Validating for 7 days is cleaned up: the certificate and the sender identity are released and the setup record is deleted. There is no warning status for this. The page simply returns to the empty **Start setup** form, and you begin again from scratch.
 
@@ -190,7 +242,11 @@ A live domain shows **is live** with an **Open your community** button. The DNS 
 
 **Retry** on a failed setup cancels the current attempt and starts a fresh one under the same host name.
 
-**Cancel setup**, and **Remove custom domain** on a live one, destroy the TLS certificate and the email sender identity, remove the routing, and drop the redirect from the old address. The DNS records you added stop doing anything, and starting again requests a brand-new certificate.
+**Cancel setup**, and **Remove custom domain** on a live one, destroy the TLS certificate and the email sender identity, remove the routing, and drop the redirect from the old address. The DNS records you added stop doing anything, and starting again requests a brand-new certificate. Orgo asks you to confirm first:
+
+<img src="/images/platform/custom-domain/custom-domain-cancel-dialog.png" alt="Cancel custom domain setup confirmation dialog warning that the SSL certificate and email identity will be destroyed, with Keep setup and Cancel setup buttons" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
+
+**Keep setup** closes the dialog and changes nothing. Once you have cleaned up, delete the old records at your DNS provider too, so they do not linger in your zone.
 
 <Warning>
   If you have been in Awaiting DNS for more than an hour with records you have verified, contact support rather than cancelling. Starting over requests a new certificate and puts you back at the start of the same validation window.
@@ -208,7 +264,10 @@ A live domain shows **is live** with an **Open your community** button. The DNS 
     Usually the provider rewrote the record, so check for an added trailing dot. Otherwise the records went into the wrong zone: they belong at your apex, not at the subdomain.
   </Accordion>
   <Accordion title="Setup failed">
-    Almost always certificate validation not completing inside its window, meaning the validation record was not in place in time. Confirm it, then use **Retry**.
+    Almost always certificate validation not completing inside its window, meaning the validation record was not in place in time. Confirm it, then use **Retry**. **Retry** requests a new certificate under the same host name, so the validation record changes: replace the old one with the new value the page shows.
+  </Accordion>
+  <Accordion title="Setup failed with CAA_ERROR">
+    Your apex publishes a CAA record, which limits which certificate authorities may issue for your domain, and it does not include Amazon. Add a CAA record on the apex with the value `0 issue "amazon.com"`. The certificate is a wildcard, so if your zone also has `issuewild` records, add `0 issuewild "amazon.com"` as well. Then use **Retry**. Keep your existing CAA records: you are adding Amazon to the list, not replacing it.
   </Accordion>
   <Accordion title="Emails still arrive from the old address">
     All three DKIM records in the Email Setup group must read Verified, and your organization contact email must have been on the new domain at the moment they turned green. If it was not, support has to promote it for you.

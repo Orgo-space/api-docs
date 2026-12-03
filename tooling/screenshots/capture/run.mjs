@@ -131,6 +131,56 @@ async function applyActions(page, actions = [], failures = []) {
   }
 }
 
+// mockApi: answer chosen API GETs from a committed fixture instead of the backend.
+//
+// For screens whose state lives in a third-party system the docs instance cannot
+// reach. The custom domain wizard is the case it was built for: every stage after the
+// empty form needs a certificate genuinely pending at AWS ACM and an identity at SES,
+// which no local tenant has and which "Start setup" would create for real. The page
+// draws every stage from one GET, so a fixture per stage photographs the real
+// component, with the real CSS and strings, in the state the prose describes.
+//
+//   "mockApi": [{ "path": "/api/v1/custom-domain", "fixture": "custom-domain-awaiting-dns.json" }]
+//
+// `path` is matched exactly against the URL path, on any origin. Any OTHER request
+// under a mocked path (a POST to /api/v1/custom-domain/check-now, /start, /cancel) is
+// refused with a 403 and never reaches the backend, so a click in a mocked spec cannot
+// provision or destroy anything. Fixtures resolve inside fixtures/, like `upload`.
+async function installMocks(page, spec) {
+  if (!Array.isArray(spec.mockApi) || !spec.mockApi.length) return;
+  const mocks = spec.mockApi.map((m) => {
+    const name = String(m.fixture || '');
+    if (!name || /[\\/]|\.\./.test(name)) throw new Error(`mockApi: ${name} must be a bare file name in fixtures/`);
+    const file = path.join(ROOT, 'fixtures', name);
+    if (!fs.existsSync(file)) throw new Error(`mockApi: no fixture named ${name}`);
+    return { path: m.path, status: m.status || 200, body: fs.readFileSync(file, 'utf8') };
+  });
+  const under = (p) => mocks.some((m) => p === m.path || p.startsWith(m.path + '/'));
+  const origin = new URL(FRONTEND).origin;
+  // The API is on another origin than the frontend, so a fulfilled response still has
+  // to pass the browser's CORS check, credentials included.
+  const cors = (req) => ({
+    'access-control-allow-origin': origin,
+    'access-control-allow-credentials': 'true',
+    'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+    'access-control-allow-headers': req.headers()['access-control-request-headers'] || '*',
+  });
+  await page.route((url) => under(url.pathname), (route) => {
+    const req = route.request();
+    const p = new URL(req.url()).pathname;
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors(req) });
+    const hit = req.method() === 'GET' && mocks.find((m) => m.path === p);
+    if (hit) {
+      return route.fulfill({ status: hit.status, headers: { ...cors(req), 'content-type': 'application/json' }, body: hit.body });
+    }
+    return route.fulfill({
+      status: 403,
+      headers: { ...cors(req), 'content-type': 'application/json' },
+      body: JSON.stringify({ error: 'Refused by the screenshot runner: this path is mocked' }),
+    });
+  });
+}
+
 function toLocator(s) {
   const t = s.trim().replace(/^["']|["']$/g, '');
   if (t.startsWith('text=')) return `text=${t.slice(5)}`;
@@ -162,6 +212,7 @@ async function capture(browser, spec) {
   const result = { id: spec.id, area: spec._area, image: spec.image, tenant: spec.tenant };
 
   try {
+    await installMocks(page, spec);
     const url = FRONTEND + (spec.route.startsWith('/') ? spec.route : `/${spec.route}`);
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
     // The app fetches after mount, so wait for the XHRs to settle before judging the page.

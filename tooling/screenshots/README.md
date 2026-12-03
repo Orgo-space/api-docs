@@ -120,6 +120,7 @@ pseudo-tenants, which select a session rather than an organization:
 | `eventapp` | Event App attendee, logged in as a User |
 | `eventappcontact` | Event App attendee, logged in as a Contact (`/event-app/my-events` rejects a User) |
 | `n/a` | Not an app screen. One spec, the MCP chat window, captured outside Orgo |
+| `admin-t1` | Admin session on tenant 1 (`node capture/login-member.mjs admin@orgo.space admin-t1`). Used only by the mocked custom domain specs, which are cropped to the Custom Domain card and show no tenant data |
 
 ### The write gate
 
@@ -241,6 +242,7 @@ filename is also the area name you pass on the command line.
 | `alt` | yes | Alt text for the page. Describe what is actually in frame |
 | `status` | yes | `new` and `recapture` are captured; `keep` and `dropped` are skipped |
 | `notes` / `note` / `why` | no | Free text. Why this spec looks the way it does |
+| `mockApi` | no | `[{ "path": "/api/v1/...", "fixture": "<file in fixtures/>" }]`. Answers that GET from the fixture instead of the backend, and refuses every other request under the path with a 403. For screens whose state lives in a third-party system, such as the custom domain wizard (ACM and SES) |
 
 Action verbs, all matched case-insensitively as `verb argument`:
 
