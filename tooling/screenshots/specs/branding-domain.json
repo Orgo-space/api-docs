@@ -86,6 +86,204 @@
     "viewport": "desktop",
     "alt": "Custom Domain setup page showing the before-you-start checklist and the App host field",
     "status": "new",
-    "note": "Existing file matches the current empty state exactly. The in-progress screens (stepper, Domain Validation and Email Setup record tables) cannot be captured locally: they need a row genuinely mid-setup against live ACM and SES, which no obfuscated local tenant has. The page describes those tables in text instead."
+    "note": "Existing file matches the current empty state exactly. Every later stage of the wizard is captured by the mocked custom-domain-* specs below, because a real mid-setup row needs live ACM and SES."
+  },
+  {
+    "id": "custom-domain-host-entered",
+    "image": "/images/platform/custom-domain/custom-domain-host-entered.png",
+    "usedOn": [
+      "platform/custom-domain.mdx"
+    ],
+    "tenant": "admin-t1",
+    "route": "/tenant/custom-domain",
+    "routeHint": "Not mocked: the demo tenant has no setup, so the real GET returns 204 and the empty form renders. The fill types a host so the live preview line appears under the field. Do NOT click Start setup: it makes real AWS calls.",
+    "actions": [
+      "fill input[placeholder=\"community.acme.com\"] | members.example.org",
+      "wait 600"
+    ],
+    "waitFor": "text=https://members.example.org",
+    "selector": "section.card.o-minwidth",
+    "viewport": "desktop",
+    "alt": "App host field filled in with members.example.org, the preview line reading Your community will be available at https://members.example.org, and the Start setup button",
+    "status": "new"
+  },
+  {
+    "id": "custom-domain-provisioning",
+    "image": "/images/platform/custom-domain/custom-domain-provisioning.png",
+    "usedOn": [
+      "platform/custom-domain.mdx"
+    ],
+    "tenant": "admin-t1",
+    "route": "/tenant/custom-domain",
+    "routeHint": "MOCKED. GET /api/v1/custom-domain is answered from fixtures/custom-domain-provisioning.json by run.mjs (mockApi), and every other request under /api/v1/custom-domain (start, provision-acm, provision-ses, check-now, cancel, dns-apply-url) is refused with a 403 before it reaches the backend, so nothing is created at AWS. The fixture is the shape TenantCustomDomain serializes under tenant_custom_domain_read (api/src/Resources/config/serializer/TenantCustomDomain.yaml), on the fictional host members.example.org. Fixture has no ACM, API Gateway or SES fields yet, which is what makes hasRecords false and the spinner render.",
+    "mockApi": [
+      {
+        "path": "/api/v1/custom-domain",
+        "fixture": "custom-domain-provisioning.json"
+      }
+    ],
+    "actions": [],
+    "waitFor": "text=Setting your domain up",
+    "selector": "section.card.o-minwidth",
+    "viewport": "desktop",
+    "alt": "Custom Domain page in the Provisioning stage: the host name with its status tag, the four-step progress bar on Provision, and the Setting your domain up spinner in place of the records",
+    "status": "new"
+  },
+  {
+    "id": "custom-domain-awaiting-dns",
+    "image": "/images/platform/custom-domain/custom-domain-awaiting-dns.png",
+    "usedOn": [
+      "platform/custom-domain.mdx"
+    ],
+    "tenant": "admin-t1",
+    "route": "/tenant/custom-domain",
+    "routeHint": "MOCKED. GET /api/v1/custom-domain is answered from fixtures/custom-domain-awaiting-dns.json by run.mjs (mockApi), and every other request under /api/v1/custom-domain (start, provision-acm, provision-ses, check-now, cancel, dns-apply-url) is refused with a 403 before it reaches the backend, so nothing is created at AWS. The fixture is the shape TenantCustomDomain serializes under tenant_custom_domain_read (api/src/Resources/config/serializer/TenantCustomDomain.yaml), on the fictional host members.example.org. No DNS provider in the fixture, so both record groups render expanded (the manual path). apexSpfState NEEDS_MERGE with a Google Workspace record makes the SPF advisory render. Viewport tall: the card is taller than wide (1290px) and the element shot clipped the Retry and Cancel buttons; tall hides the sidebar, which this crop never shows.",
+    "mockApi": [
+      {
+        "path": "/api/v1/custom-domain",
+        "fixture": "custom-domain-awaiting-dns.json"
+      }
+    ],
+    "actions": [],
+    "waitFor": "text=Optional: your existing SPF record",
+    "selector": "section.card.o-minwidth",
+    "viewport": "tall",
+    "alt": "Custom Domain page waiting for DNS: the Domain Validation group with two CNAME records and the Email Setup group with three DKIM CNAMEs, the bounce MX and TXT records and the recommended DMARC record, all Pending, followed by the SPF advice panel and the Copy all as text, Download as CSV and Cancel setup buttons",
+    "status": "new"
+  },
+  {
+    "id": "custom-domain-auto-dns",
+    "image": "/images/platform/custom-domain/custom-domain-auto-dns.png",
+    "usedOn": [
+      "platform/custom-domain.mdx"
+    ],
+    "tenant": "admin-t1",
+    "route": "/tenant/custom-domain",
+    "routeHint": "MOCKED. GET /api/v1/custom-domain is answered from fixtures/custom-domain-awaiting-dns-cloudflare.json by run.mjs (mockApi), and every other request under /api/v1/custom-domain (start, provision-acm, provision-ses, check-now, cancel, dns-apply-url) is refused with a 403 before it reaches the backend, so nothing is created at AWS. The fixture is the shape TenantCustomDomain serializes under tenant_custom_domain_read (api/src/Resources/config/serializer/TenantCustomDomain.yaml), on the fictional host members.example.org. dnsProviderId cloudflare.com with dnsProviderTemplatesReady true is what makes the panel render and collapses both groups. Do not click the provider buttons: dns-apply-url is refused by the mock, and on a real row it would navigate to Cloudflare.",
+    "mockApi": [
+      {
+        "path": "/api/v1/custom-domain",
+        "fixture": "custom-domain-awaiting-dns-cloudflare.json"
+      }
+    ],
+    "actions": [],
+    "waitFor": "text=Your DNS is on Cloudflare",
+    "selector": "section.card.o-minwidth",
+    "viewport": "wide",
+    "alt": "Custom Domain page with the automatic DNS panel reading Your DNS is on Cloudflare, with Add certificate record, Add domain record and Add email records buttons above the collapsed record groups",
+    "status": "new"
+  },
+  {
+    "id": "custom-domain-email-records",
+    "image": "/images/platform/custom-domain/custom-domain-email-records.png",
+    "usedOn": [
+      "platform/custom-domain.mdx"
+    ],
+    "tenant": "admin-t1",
+    "route": "/tenant/custom-domain",
+    "routeHint": "MOCKED. GET /api/v1/custom-domain is answered from fixtures/custom-domain-awaiting-dns.json by run.mjs (mockApi), and every other request under /api/v1/custom-domain (start, provision-acm, provision-ses, check-now, cancel, dns-apply-url) is refused with a 403 before it reaches the backend, so nothing is created at AWS. The fixture is the shape TenantCustomDomain serializes under tenant_custom_domain_read (api/src/Resources/config/serializer/TenantCustomDomain.yaml), on the fictional host members.example.org. Crop of the Email Setup group alone, for the record-by-record section of the page.",
+    "mockApi": [
+      {
+        "path": "/api/v1/custom-domain",
+        "fixture": "custom-domain-awaiting-dns.json"
+      }
+    ],
+    "actions": [],
+    "waitFor": "text=Optional: your existing SPF record",
+    "selector": ".o-section:has(strong:text-is(\"Email Setup\"))",
+    "viewport": "wide",
+    "alt": "Email Setup group showing the three DKIM CNAME records, the bounce MX and TXT records and the DMARC record marked Recommended, with the SPF advice panel offering a merged value below",
+    "status": "new"
+  },
+  {
+    "id": "custom-domain-validating",
+    "image": "/images/platform/custom-domain/custom-domain-validating.png",
+    "usedOn": [
+      "platform/custom-domain.mdx"
+    ],
+    "tenant": "admin-t1",
+    "route": "/tenant/custom-domain",
+    "routeHint": "MOCKED. GET /api/v1/custom-domain is answered from fixtures/custom-domain-validating.json by run.mjs (mockApi), and every other request under /api/v1/custom-domain (start, provision-acm, provision-ses, check-now, cancel, dns-apply-url) is refused with a 403 before it reaches the backend, so nothing is created at AWS. The fixture is the shape TenantCustomDomain serializes under tenant_custom_domain_read (api/src/Resources/config/serializer/TenantCustomDomain.yaml), on the fictional host members.example.org. acmStatus ISSUED and sesDkimStatus SUCCESS, promotedAt still null: the certificate is out but the host CNAME has not been seen resolving yet, which is the most common moment for an admin to look at this page. Viewport tall: the card is taller than wide (1290px) and the element shot clipped the Retry and Cancel buttons; tall hides the sidebar, which this crop never shows.",
+    "mockApi": [
+      {
+        "path": "/api/v1/custom-domain",
+        "fixture": "custom-domain-validating.json"
+      }
+    ],
+    "actions": [],
+    "waitFor": "text=Validating DNS",
+    "selector": "section.card.o-minwidth",
+    "viewport": "tall",
+    "alt": "Custom Domain page in Validating DNS: the progress bar on Validation, the certificate record Verified and the domain CNAME still Pending, and in Email Setup the three DKIM records Verified with the two bounce records Pending",
+    "status": "new"
+  },
+  {
+    "id": "custom-domain-active",
+    "image": "/images/platform/custom-domain/custom-domain-active.png",
+    "usedOn": [
+      "platform/custom-domain.mdx"
+    ],
+    "tenant": "admin-t1",
+    "route": "/tenant/custom-domain",
+    "routeHint": "MOCKED. GET /api/v1/custom-domain is answered from fixtures/custom-domain-active.json by run.mjs (mockApi), and every other request under /api/v1/custom-domain (start, provision-acm, provision-ses, check-now, cancel, dns-apply-url) is refused with a 403 before it reaches the backend, so nothing is created at AWS. The fixture is the shape TenantCustomDomain serializes under tenant_custom_domain_read (api/src/Resources/config/serializer/TenantCustomDomain.yaml), on the fictional host members.example.org. promotedAt and sesPromotedAt both set is what makes overallStatus ACTIVE render the success card.",
+    "mockApi": [
+      {
+        "path": "/api/v1/custom-domain",
+        "fixture": "custom-domain-active.json"
+      }
+    ],
+    "actions": [],
+    "waitFor": "text=is live",
+    "selector": "section.card.o-minwidth",
+    "viewport": "desktop",
+    "alt": "Custom Domain page once live: members.example.org is live, with the Open your community button, the View DNS records disclosure and the Remove custom domain link",
+    "status": "new"
+  },
+  {
+    "id": "custom-domain-failed",
+    "image": "/images/platform/custom-domain/custom-domain-failed.png",
+    "usedOn": [
+      "platform/custom-domain.mdx"
+    ],
+    "tenant": "admin-t1",
+    "route": "/tenant/custom-domain",
+    "routeHint": "MOCKED. GET /api/v1/custom-domain is answered from fixtures/custom-domain-failed.json by run.mjs (mockApi), and every other request under /api/v1/custom-domain (start, provision-acm, provision-ses, check-now, cancel, dns-apply-url) is refused with a 403 before it reaches the backend, so nothing is created at AWS. The fixture is the shape TenantCustomDomain serializes under tenant_custom_domain_read (api/src/Resources/config/serializer/TenantCustomDomain.yaml), on the fictional host members.example.org. acmStatus FAILED with ACM's own FailureReason in lastError, exactly as CustomDomainSetupService::checkAcm writes it. The stepper marks step 1 (Provision) as failed for any FAILED row: steps() looks FAILED up in the status order, gets -1 and falls back to 0 (CustomDomain.vue steps()). Viewport tall: the card is taller than wide (1290px) and the element shot clipped the Retry and Cancel buttons; tall hides the sidebar, which this crop never shows.",
+    "mockApi": [
+      {
+        "path": "/api/v1/custom-domain",
+        "fixture": "custom-domain-failed.json"
+      }
+    ],
+    "actions": [],
+    "waitFor": "text=CAA_ERROR",
+    "selector": "section.card.o-minwidth",
+    "viewport": "tall",
+    "alt": "Custom Domain page in the Failed state, showing the ACM failure code CAA_ERROR under the host name, the first progress step marked as failed, and the Retry and Cancel setup buttons",
+    "status": "new"
+  },
+  {
+    "id": "custom-domain-cancel-dialog",
+    "image": "/images/platform/custom-domain/custom-domain-cancel-dialog.png",
+    "usedOn": [
+      "platform/custom-domain.mdx"
+    ],
+    "tenant": "admin-t1",
+    "route": "/tenant/custom-domain",
+    "routeHint": "MOCKED. GET /api/v1/custom-domain is answered from fixtures/custom-domain-awaiting-dns.json by run.mjs (mockApi), and every other request under /api/v1/custom-domain (start, provision-acm, provision-ses, check-now, cancel, dns-apply-url) is refused with a 403 before it reaches the backend, so nothing is created at AWS. The fixture is the shape TenantCustomDomain serializes under tenant_custom_domain_read (api/src/Resources/config/serializer/TenantCustomDomain.yaml), on the fictional host members.example.org. Clicks Cancel setup to open the Buefy confirm dialog and photographs it unconfirmed. Even if it were confirmed, POST /custom-domain/cancel is refused by the mock.",
+    "mockApi": [
+      {
+        "path": "/api/v1/custom-domain",
+        "fixture": "custom-domain-awaiting-dns.json"
+      }
+    ],
+    "actions": [
+      "click text=Cancel setup",
+      "wait 800"
+    ],
+    "waitFor": "text=Keep setup",
+    "selector": ".modal.is-active .modal-card",
+    "viewport": "desktop",
+    "alt": "Cancel custom domain setup confirmation dialog warning that the SSL certificate and email identity will be destroyed, with Keep setup and Cancel setup buttons",
+    "status": "new"
   }
 ]
