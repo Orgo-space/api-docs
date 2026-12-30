@@ -65,7 +65,7 @@ The app says **Chapters**. **Local center** is the platform term used by the dat
 | Section | Fields |
 |---|---|
 | **General information** | **status** (Active, Pending close, Suspended, Closed), **name**, **Alias**, **Who can create events in this chapter**, **founded**. Status and founded are for organization admins only. |
-| **Location** | **town**, **Map location** (address lookup), **Map description** (free text shown in the map pin popup) |
+| **Location** | **town**, **Map location** (address lookup), **Map description** (free text about the chapter, see [below](#where-the-text-about-a-chapter-goes)) |
 | **Organization** | **Belongs to parent chapter**, **It's a parent chapter**, **Region**, **isInitiative**, each shown only when its setting is on. The two structural fields are for organization-wide HR managers only. |
 | **Payments** | Online payments through an independent local Stripe account; chapter members paying membership fees online |
 | **Contact and Online** | **contactName**, **contactEmail**, **contactPhone**, **officeAddress**, **postalAddress**, **website**, Facebook, Instagram, X |
@@ -75,9 +75,17 @@ The app says **Chapters**. **Local center** is the platform term used by the dat
   A chapter currency can be set once and never changed, because past payments and the connected Stripe account are bound to it. A chapter currency also requires the chapter to have its own Stripe account, otherwise charges land in the organization account and get converted twice.
 </Warning>
 
-**Who can create events in this chapter** sets the bar for this chapter alone: **Event managers (default)** (chapter event managers), **Any member of this chapter** (any signed-in member), or **Chapter admins only**. Organization admins clear all three. An organization-wide event manager clears the first two but is refused by **Chapter admins only**, which only chapter admins and organization admins satisfy. Any chapter admin can change the setting, since editing the chapter is already theirs. The setting does not travel down the chapter tree, so opening one chapter to all its members never opens the chapters beneath it. Somebody below the bar can still open the event form and pick the chapter; the refusal comes when they save. See [Create Event](/platform/events/create-event).
+**Who can create events in this chapter** sets the bar for this chapter alone: **Event managers (default)** (chapter event managers), **Any member of this chapter** (any signed-in member), or **Chapter admins only**. Organization admins and organization-wide event managers clear all three. A chapter event manager who is not a chapter admin is refused by **Chapter admins only**. Any chapter admin can change the setting, since editing the chapter is already theirs. The setting does not travel down the chapter tree, so opening one chapter to all its members never opens the chapters beneath it. Somebody below the bar can still open the event form and pick the chapter; the refusal comes when they save. See [Create Event](/platform/events/create-event).
 
 <img src="/images/platform/groups/local-center-form.png" alt="Chapter form showing the General information, Location and Organization sections with status, name, Alias, the who can create events selector, founded, town, map location, map description, the parent chapter selector, the parent chapter checkbox and the Region field" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
+
+### Where the text about a chapter goes
+
+Write it in **Map description**, in the **Location** section of the chapter form. A chapter admin can edit it. It appears in the popup of the chapter's pin on the map and, if you publish an Orgo website that shows your chapters, on the chapter's own page there. A chapter has no **About** or **Guide** tab.
+
+### Let chapter HR add members from any chapter
+
+By default a chapter HR manager who adds someone to their chapter, or to one of its units, finds only members already in that chapter. Turn on **Place members from any chapter** (**Settings** → **Modules** → **Groups & Teams** → **Local Centers**, Orgo administrators) and that search covers every chapter. The HR manager sees the full name and home chapter of members elsewhere, not their email address. Choosing someone from another chapter transfers them after a confirmation.
 
 ---
 
@@ -210,7 +218,7 @@ Worked example. National holds North Region; North Region holds Riverside and Hi
 
 Hillside surprises people: an ordinary chapter anchors to the chapter above it, so the grant reads as "everything under the same parent as this person", and at three layers that includes cousins further down. Flagging a chapter as a parent is what pins the anchor to the chapter itself and stops the grant climbing.
 
-Chapter-level permissions do not follow the chain downwards: they never reach a chapter beneath the holder's. They do cover the holder's own chapter and their anchor chapter, which for an ordinary child chapter is the chapter directly above it. So a chapter officer in an ordinary chapter is also recognised one level up, and no further.
+Chapter-level permissions do not follow the chain downwards: they cover the holder's own chapter only, never the chapter above it, a sibling chapter or a chapter beneath it. The one exception is mailing lists and newsletters, where a chapter's Admin or Communication Manager also covers the chapters beneath.
 
 Wherever a parent chapter is the filter, the results now cover its whole branch rather than one layer: members, fee and product payments, subscriptions, adhesions, transfer requests, resignation requests, waitlist entries, chapter analytics, and the member counts on the chapters list.
 

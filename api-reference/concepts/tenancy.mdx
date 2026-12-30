@@ -43,7 +43,7 @@ Tokens are tenant-scoped at the moment they are issued:
 
 - **Api-Token**: tied to the user who created it; that user belongs to one tenant; the token only works against that tenant's host.
 - **Session JWT** (from `/login-check`, `/verify-login-otp`, a social button or an identity provider): contains a `session_id` claim bound to the tenant of the host the login was performed against. A sign-in made on the platform portal can hold a separate session per organization that shares the member's email, each valid only on its own host.
-- **OAuth access tokens**: bound to the tenant where the OAuth application was registered, and capped to member level. See [Authentication](/api-reference/concepts/authentication).
+- **OAuth access tokens**: bound to the organization the member approved the app for. See [Authentication](/api-reference/concepts/authentication).
 
 A token from tenant A cannot be used against tenant B. A JWT or OAuth token trying produces `401 Unauthorized`; an Api-Token is looked up by its own value, so presenting it to another host finds no usable session there and fails as well.
 
@@ -67,13 +67,12 @@ Members who open an event page of an organization they were invited to, from a d
 
 ## Resolving your tenant host
 
-An administrator finds the host in the admin UI under **Settings → Customization → Custom Domain**; see [Custom domain](/platform/custom-domain). Common shapes:
+An administrator finds the host in the admin UI under **Settings → Customization → Domain**; see [Custom domain](/platform/custom-domain). Common shapes:
 
 | Shape | Example | Notes |
 |---|---|---|
 | Default subdomain | `acme.orgo.space` | Always available, even after custom-domain setup |
 | Custom subdomain | `members.acme.org` | Configured by the administrator |
-| Apex custom domain | `acme.org` | Less common; requires DNS at the apex |
 
 The default subdomain always works, even when a custom domain is also configured. Use it for integrations to avoid breakage if the administrator changes the custom-domain setup.
 

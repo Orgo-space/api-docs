@@ -33,7 +33,7 @@ Use it when a person signs in to software you run: your website, a custom mobile
 |---|---|
 | **Title** | The name members see on the consent screen |
 | **Redirect URL (including http(s))** | Where Orgo sends the member after they approve. Must match your authorization request exactly |
-| **Access level** | On: the app can act on the member's behalf (read and write). Off: read-only |
+| **Access level** | Shown to the member on the consent screen. It does not widen what the app can reach: see [below](#what-an-app-you-register-can-reach) |
 
 On save, Orgo shows the **App ID** (your `client_id`) and the **App Secret** (your `client_secret`) once. Copy the secret then: it is not shown again. If it is lost, open the app and use **Generate new App Secret**, which invalidates the old one.
 
@@ -45,23 +45,17 @@ A developer can also self-register a **public** client against your tenant, with
 
 ---
 
-## What an app you register can never do
+## What an app you register can reach
 
-A token issued to an app registered on this page is capped at **member level**, whoever authorizes it. If an administrator connects the app, it still cannot perform administrative actions.
+An app registered on this page learns **who the member is**, and nothing else. Its token opens two places: `/api/v1/oauth/userinfo` and `/api/v1/me`, the signed-in member's own profile. Every other API address answers `403` with *"The granted OAuth scope does not include this resource."*, whoever approved the app and whatever its **Access level**. This is not configurable.
 
-This is deliberate and not configurable. An app you register holds a long-lived shared secret and runs unattended, so it must not be able to inherit an administrator's authority.
+To read or change members, events, payments or other data from your own software, use an [API token](/platform/api) on your server alongside the sign-in.
 
 <Note>
-Self-registered public clients are treated differently, and on purpose. They hold no secret, PKCE binds the code to the one browser that started the flow, and the token is short-lived and tied to the member who approved it. Such a client stands in for that member's own session, so it carries their own authority rather than a member-level cap. An interactive tool an administrator connects to their own account, an AI assistant for example, therefore works with that administrator's permissions.
+AI assistants connected through [Orgo MCP](/platform/mcp) are the exception. When an Orgo administrator connects a supported assistant, the consent screen also offers access to members, events, payments, communication and the website. An app you create here is never offered those.
 </Note>
 
-On top of that cap, a read-only app (**Access level** off) may use `GET`, `HEAD` and `OPTIONS` only. Anything else is rejected with `403` and *"This application has read-only access and may not act on your behalf."*
-
-<Warning>
-The read-only limit is by **HTTP method, not intent**. A few endpoints perform a read over `POST`, and a read-only app cannot call those either. If a partner reports being blocked on something that only reads data, this is usually why.
-</Warning>
-
-The consent screen tells the member which of the two applies, along with the app's name, the scopes requested and the redirect URI, before they approve.
+The consent screen shows the member the app's name, the scopes requested and the redirect URI before they approve.
 
 ---
 
@@ -76,7 +70,7 @@ The consent screen tells the member which of the two applies, along with the app
    ↓
 4. Your server exchanges the code for tokens at /api/v1/oauth/token
    ↓
-5. Your app calls the API with the access token
+5. Your app reads the member's identity with the access token
 ```
 
 Standard OAuth 2.0 authorization code flow. **PKCE (S256) is required for every client**, including confidential ones, which send both their secret and the `code_verifier`.
@@ -126,7 +120,7 @@ Returns OIDC claims for the scopes granted: `sub` and `tenant_id` always, `name`
 | Token | Lives | Notes |
 |---|---|---|
 | Authorization code | 10 minutes | Single use |
-| Access token | 1 hour | Bearer token for API calls |
+| Access token | 1 hour | Bearer token for `userinfo` and `/me` |
 | Refresh token | 30 days | **Rotates**: each refresh returns a new one and invalidates the previous, so store the new value every time |
 
 An authorization session that is started and not completed expires after 30 minutes; the member simply restarts the flow.
@@ -150,6 +144,8 @@ Everything lives on your organization's own host, including your custom domain. 
 | `groups` | The member's local center |
 | `roles` | The token's effective roles |
 
+Discovery also lists `financial`, `events`, `members`, `communications`, `website`, `read_only` and `full_access`. Those are for AI assistant connections only: see [Orgo MCP](/platform/mcp#what-the-connector-may-reach).
+
 Request only what you need: fewer scopes means a simpler consent screen and less data leaving Orgo.
 
 ---
@@ -171,6 +167,10 @@ The older `request-token-sso` / `verify-success-token-sso` handshake is **deprec
 ## Troubleshooting
 
 <AccordionGroup>
+  <Accordion title="403 The granted OAuth scope does not include this resource">
+    The app called an address other than `userinfo` or `/me`. A sign-in token only identifies the member. Use an [API token](/platform/api) for other data. If you see this from an AI assistant, see [Orgo MCP](/platform/mcp#troubleshooting).
+  </Accordion>
+
   <Accordion title="invalid redirect URI">
     The `redirect_uri` in your authorization request must match the one registered on the app exactly. Watch trailing slashes, http versus https, and port numbers.
   </Accordion>
@@ -208,4 +208,4 @@ Never ship the App Secret in browser or mobile code. Token exchanges belong on y
 - [Authentication](/api-reference/concepts/authentication) - the full authentication reference
 - [Integrate OAuth login](/api-reference/recipes/integrate-oauth-login) - end-to-end walkthrough
 - [Integrations](/platform/integrations) - inbound SSO and third-party services
-- [Permissions](/platform/permissions) - what member level means in Orgo
+- [Permissions](/platform/permissions) - who is an Orgo administrator

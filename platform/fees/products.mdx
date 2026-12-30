@@ -69,7 +69,7 @@ When an organisation-wide administrator creates the **first** product of a kind,
 
 - Fixed-level membership: a row per level with **Level name**, **Price** and, when the product offers both, **Members can pay**. Age bands, registration fees, company seats and visibility are edited per level afterwards.
 - Flexible-amount membership: **Minimum amount**, **Maximum amount**, **Prefilled amount** and **Quick-pick amounts**.
-- Donation: **Enable custom amount** with a **Minimum** and **Maximum**; the **Campaign goal** (**Goal type**, **Goal value**, **Target date**); and the **Landing page behaviour** switches (**Messages of support from donors**, **Display top 50 recent donations**, **Enable payment confidentiality**, **Disable newsletter subscription**, **Disable register checkbox for non-members** and **Require full address**). Six suggested amounts are generated for you. These settings are explained in [Donations](/platform/fees/donations) and [Donation pages](/platform/fees/donation-pages).
+- Donation: **Enable custom amount** with a **Minimum** and **Maximum**; the **Campaign goal** (**Goal type**, **Goal value**, **Target date**); and the **Landing page behaviour** switches (**Messages of support from donors**, **Display top 50 recent donations**, **Enable payment confidentiality**, **Enable newsletter sign-up**, **Disable register checkbox for non-members** and **Require full address**). Six suggested amounts are generated for you. These settings are explained in [Donations](/platform/fees/donations) and [Donation pages](/platform/fees/donation-pages).
 
 To change a product later, open it and use **Edit Product**. The same form appears in one piece, with **Archive** and **Delete** at the bottom. Changing the pricing model on a membership product archives the current levels (or the flexible amount); members keep their validity.
 
@@ -151,6 +151,10 @@ You charge 120 a year and want 135 from the 2026 membership year, which starts o
 
 Two dates with no version between them fall through to the organisation default level, so leave no gap. Deleting a version that a newer one points back at is refused until you delete the newer one first.
 
+**Members already on automatic renewal move to the new price by themselves.** Each one is charged the new amount from their first renewal on or after the date it applies. Nothing is charged in between, and members do not need to cancel or subscribe again. VAT and a processing fee the member covers are worked out on the new amount. In the level list the scheduled version shows as a separate row: leave it there, because deleting it cancels the price change.
+
+A subscription stays on its old price when the new version is archived, is not offered as recurring, has no amount, or has a different currency or billing period. The same goes for a subscription that is set to end or has a failed payment waiting, and for flexible-amount levels, where the member chose the amount.
+
 Price changes apply to membership levels only. On a donation, retire a price by archiving it and adding its replacement.
 
 ---
@@ -176,7 +180,9 @@ Payments and subscribers are not tabs of the product. Open **Finance** → **Pay
 
 <img src="/images/platform/fees/finance-stats.png" alt="Product Stats tab showing payments total for the last 90 days with an amount line and a seven-day moving median" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
 
-**Archive**, in **Edit Product**, takes a product out of circulation while keeping its payment history: it moves to the **Archived** tab and, if it exists in Stripe, is archived there too. **Delete** works only while a product has no payments at all; otherwise Orgo refuses with "This product has a payments already, it cannot be deleted." Archive it instead.
+### Archiving and deleting
+
+**Archive**, in **Edit Product**, takes a product out of circulation while keeping its payment history: it moves to the **Archived** tab and, if it exists in Stripe, is archived there too. **Delete** works at once only while a product has no payments. When it has some, Orgo asks whether they were test payments: **Delete with test payments** removes the product or price together with them and recalculates the fee dates of the members concerned. This is refused while one of them still holds a card charge (refund it first) or an open or paid invoice (void it first). For real payments, archive the product instead.
 
 ---
 
@@ -208,11 +214,11 @@ Payments and subscribers are not tabs of the product. Open **Finance** → **Pay
   </Accordion>
 
   <Accordion title="Orgo refuses to delete a level">
-    Four different things block it, and the message says which: payments already taken against it, event attendees registered on it, use by a ticket bundle, or a newer version pointing back at it. The last one is the only one you can clear, by deleting the newer version first. Otherwise archive the level: it disappears from checkout and keeps its history.
+    Four different things block it, and the message says which: payments already taken against it, event attendees registered on it, use by a ticket bundle, or a newer version pointing back at it. A newer version can be deleted first. Payments can be cleared only if they were test payments: Orgo offers **Delete with test payments**, see [Archiving and deleting](#archiving-and-deleting). Otherwise archive the level: it disappears from checkout and keeps its history.
   </Accordion>
 
   <Accordion title="Orgo refuses to delete a product">
-    Deletion is only for products that have never taken money; anything with payments against it is refused, and the message tells you so. Archive it instead, which also archives it in Stripe when it exists there.
+    It has payments. If they were test payments, choose **Delete with test payments** in the question Orgo shows; refund any card charge and void any invoice first. If they were real, archive the product instead, which also archives it in Stripe when it exists there.
   </Accordion>
 
   <Accordion title="Creating the product fails and the name looks fine">

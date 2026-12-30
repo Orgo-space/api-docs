@@ -16,7 +16,7 @@ Who is this for: SaaS apps your members use that should not require a second log
 ## When to use OAuth vs Api-Token
 
 - **Api-Token**: your server acts as itself; the data is yours. Use for backend integrations, dashboards, batch jobs.
-- **OAuth**: your server acts on behalf of an Orgo user; you only see what that user can see. Use when each end-user logs into your app *as themselves*.
+- **OAuth**: each end-user logs into your app *as themselves*, and you receive who they are: their identity and own profile. It does not open other members' data.
 
 If you're building a single integration that consumes "all members of Civic Collective", that's an Api-Token. If you're building a forum where each Orgo member logs in individually, that's OAuth.
 
@@ -60,14 +60,14 @@ Use `authorization_endpoint`, `token_endpoint` and `userinfo_endpoint` from the 
   </Tab>
 
   <Tab title="Confidential client (admin)">
-    A user with organization-wide admin rights creates the app at **Settings → Developers → OAuth Apps** (the screen appears when the API module is on).
+    An Orgo administrator creates the app at **Settings → Developers → OAuth Apps** (the screen appears when the API module is on).
 
     | Field | What to enter |
     |---|---|
     | **Name** | What users see during authorization, for example "Civic Forum" |
     | **Redirect URIs** | Exact callback URLs (one per line); an exact match is required |
     | **Scopes** | What the app requests on the consent screen |
-    | **Act on behalf of members** | Off makes the app read-only, see [step 7](#step-7-know-what-your-token-cannot-do) |
+    | **Access level** | Shown on the consent screen. It does not widen what the token reaches, see [step 7](#step-7-know-what-your-token-cannot-do) |
 
     Orgo returns a **Client ID** and a **Client Secret** (one-time, store server-side only).
   </Tab>
@@ -204,7 +204,7 @@ Response (with the `profile email groups roles` scopes approved):
 
 Claims follow the scopes the member approved: `profile` adds the name and picture, `email` adds the address, `groups` adds the member's local center name, and `roles` adds `["ROLE_USER"]` (an app token is always capped to member level, whatever roles the member holds in Orgo). `sub` and `tenant_id` are always present.
 
-You can also use the same access token to call other API endpoints scoped to the user's permissions:
+The same token also returns the member's own, fuller profile:
 
 ```bash
 curl https://acme.orgo.space/api/v1/me \
@@ -237,17 +237,13 @@ Do not call refresh on every API request, only when a request returns `401`.
 
 ## Step 7: Know what your token cannot do
 
-Two limits catch most integrations, and neither is adjustable per request.
-
-**An app acts as a member, never as an administrator.** The token is capped to member level (`ROLE_USER`) no matter who authorized it. If a tenant administrator connects your app, it still cannot perform administrator actions.
-
-**Read-only apps are gated by HTTP method.** If the app is registered read-only it may use `GET`, `HEAD` and `OPTIONS` only. Anything else returns `403`:
+The token reaches `userinfo` and `/api/v1/me` only. Every other endpoint returns `403`, no matter who authorized the app or how it is registered:
 
 ```
-This application has read-only access and may not act on your behalf.
+The granted OAuth scope does not include this resource.
 ```
 
-The gate is by method, not intent: an endpoint that performs a read via `POST` is still blocked. If you need those, register the app with acting enabled.
+If your app also needs events, member lists or payments, fetch them from your server with an [Api-Token](/api-reference/concepts/authentication#api-token-server-to-server), and use the OAuth identity to decide what to show to whom.
 
 ---
 
@@ -261,7 +257,7 @@ The gate is by method, not intent: an endpoint that performs a read via `POST` i
 | `roles` | The roles the token carries (`ROLE_USER` for an app token) |
 
 <Note>
-Scopes describe what an application **requests** and what the member **approves** when they authorize it. What the resulting token can actually reach is bounded by the member-level cap and the application's read-only / act-on-behalf setting in [step 7](#step-7-know-what-your-token-cannot-do).
+These scopes decide which identity claims you receive. None of them opens another endpoint, see [step 7](#step-7-know-what-your-token-cannot-do).
 </Note>
 
 Request only what you need. Fewer scopes make the consent screen shorter and clearer.

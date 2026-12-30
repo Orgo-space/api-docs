@@ -27,7 +27,7 @@ and the rest of the mapping screen, see
 
 ## Which imports offer custom fields
 
-Custom fields belong to people, so only the four person imports offer them:
+The four person imports and the companies import offer custom fields:
 
 | Import type | Custom field destinations |
 |---|---|
@@ -35,8 +35,9 @@ Custom fields belong to people, so only the four person imports offer them:
 | **Contacts** | Yes |
 | **Modify Users** | Yes |
 | **Modify Contacts** | Yes |
+| **Companies** | Yes, your company fields rather than profile fields |
 | **Forms** | The form's own questions (shown as **Existing question** and **New question**) rather than profile fields |
-| Every other type (payments, events, roles, badges, chapters, products, companies, units, lists) | No |
+| Every other type (payments, events, roles, badges, chapters, products, company members, units, lists) | No |
 
 On the other types the settings panel offers **System field** and **Skip** only. A
 payment row or a badge award has nowhere to put a profile answer, so there is no third
@@ -51,7 +52,8 @@ however many fields your organisation has.
 </Note>
 
 The fields offered are your organisation's **profile** custom fields, the ones at
-**Settings** → **Modules** → **Users & Profiles** → **Custom Fields**. Fields belonging to a
+**Settings** → **Modules** → **Users & Profiles** → **Custom Fields**. On a Companies import
+they are your **company** fields instead. Fields belonging to a
 single event or to a form in the form builder are not in the list (a Forms import offers
 that form's questions instead).
 
@@ -106,7 +108,9 @@ its type or switch the column to Skip with no trace left behind.
 
 What you get is an ordinary profile custom field, indistinguishable afterwards from one
 you created by hand: it belongs to the whole organisation, it is listed in Custom Fields
-settings, and it carries **Public** visibility. It is not put on any form for you, so
+settings, and it carries **Public** visibility. A company field created by a Companies
+import is visible to administrators only until you change that, because public company
+fields show in the public directory. It is not put on any form for you, so
 members are not asked the question until you add it to the
 [profile form](/platform/users/profile-fields). It also has no position yet, so it sorts
 to the top of the custom fields list until you drag it where you want it.
@@ -200,9 +204,11 @@ of commas from being read as a list. You can override the guess.
 Under it, **Split preview** shows a few of your sample cells broken into tags, so you can
 see the effect before you commit. Change the character and the preview rebuilds.
 
-Each piece is trimmed and then resolved through the four steps above. Two details follow
+Each piece is trimmed and then resolved through the four steps above. Three details follow
 from that:
 
+- **A label that contains the separator goes in double quotes.** With commas as the separator,
+  `"Arts, crafts", Chess` stores two answers, **Arts, crafts** and **Chess**.
 - **Repeats inside one cell collapse.** `Chess, chess, Chess` stores Chess once. The order
   of the first appearance is kept.
 - **A cell of nothing but separators stores nothing.** `,,` and `;` are treated as empty.

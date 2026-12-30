@@ -124,7 +124,7 @@ The public event registration endpoints (`/api/v1/public/event/{uuid}/save-atten
     Common reasons:
     - A read-only Api-Token sent a write: `This API token has read-only access.`
     - A scoped Api-Token reached outside its categories: `This API token is not scoped for this resource.`
-    - A read-only OAuth app sent a `POST`, `PUT`, `PATCH` or `DELETE`.
+    - An OAuth token called an endpoint its approved scopes do not cover: `The granted OAuth scope does not include this resource.` A sign-in token reaches `userinfo` and `/me` only.
     - The member manages people for one local center and the resource belongs to another.
     - The endpoint is for organization administrators and the caller is a chapter manager.
 

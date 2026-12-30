@@ -19,11 +19,11 @@ Permissions are not the same as [roles and user types](/platform/users/user-type
 
 ## Two separate things grant access
 
-Orgo has one account-level flag and one permission set, and they are not interchangeable.
+An **Orgo administrator** passes every permission check in the organization, whatever boxes are ticked on their profile, and is the only one who gets the workspace **Settings** menu. A few pages inside it, such as email campaign templates, contact forms and badge types, also open for the people whose permissions cover them. Everyone else gets exactly the permissions they hold, on their profile or through a role. An **Admin** at organization level passes every permission check too, except the ones that need the Orgo administrator flag, and does not get the Settings menu.
 
 | | What it is | Where it is set |
 |---|---|---|
-| **Orgo administrator** | An account flag on a member. Every screen that configures the organization itself checks for this flag, not for a permission. The full list is [below](#what-the-orgo-administrator-flag-gates). | The **Orgo administrator** switch at the top of a member's **Permissions** tab, and the same switch on the form that creates a member. Only a member who already holds it can see the switch. |
+| **Orgo administrator** | An account flag on a member. It passes every permission check, and every screen that configures the organization itself requires it. The full list is [below](#what-the-orgo-administrator-flag-gates). | The **Orgo administrator** switch at the top of a member's **Permissions** tab, and the same switch on the form that creates a member. Only a member who already holds it can see the switch. |
 | **Permissions** | The domain and scope grants described on this page. They govern everyday administrative work: members, fees, events, campaigns. | The permission checkboxes on the same tab, or attached to a role. |
 
 <Warning>
@@ -77,7 +77,7 @@ Holding one permission can imply another. This is the complete list; nothing els
 | `ADMIN_TENANT` | Every permission check in the product |
 | `HR_TENANT` | `HR_ASSISTANT_TENANT` |
 | `FINANCIAL_TENANT` | `HR_ASSISTANT_TENANT` |
-| `HR_PARENT_LOCAL` | `HR_LOCAL`, `HR_ASSISTANT_LOCAL` |
+| `HR_PARENT_LOCAL` | `HR_LOCAL`, `HR_ASSISTANT_PARENT_LOCAL`, `HR_ASSISTANT_LOCAL` |
 | `HR_LOCAL` | `HR_ASSISTANT_LOCAL` |
 | `FINANCIAL_PARENT_LOCAL` | `FINANCIAL_LOCAL`, `HR_ASSISTANT_LOCAL`, `HR_ASSISTANT_PARENT_LOCAL` |
 | `FINANCIAL_LOCAL` | `HR_ASSISTANT_LOCAL` |
@@ -102,7 +102,7 @@ Admin is the only domain that carries the others. At chapter scope it satisfies 
 |---|---|---|
 | Organization | `_TENANT` | Everything in the organization |
 | Regional | `_PARENT_LOCAL` | One anchor chapter and every chapter below it, at any depth |
-| Local | `_LOCAL` | The member's own chapter, plus their anchor chapter (see below), plus any chapter granted separately through Multi local center access |
+| Local | `_LOCAL` | The member's own chapter, plus any chapter granted separately through Multi local center access. Never the chapter above. For mailing lists and newsletters only, the chapters below are included |
 
 An organization-scope permission always satisfies a check for the same domain at regional or local scope. The reverse is never true.
 
@@ -177,7 +177,7 @@ Orgo works through these steps in order.
     Your permissions are expanded using the automatic inclusions above, then matched against what the action requires.
   </Step>
   <Step title="Chapter match, for regional and local permissions">
-    For a local permission the record's chapter must be your own chapter, your anchor chapter, or a chapter you were separately granted through **Multi local center access**. For a regional permission it must sit inside your anchor's branch, at any depth.
+    For a local permission the record's chapter must be your own chapter, or a chapter you were separately granted through **Multi local center access**. For a regional permission it must sit inside your anchor's branch, at any depth.
   </Step>
   <Step title="Event user type restriction">
     If **Restrict events by user type** is on and the event names an allowed user type, a regional or local manager whose user type does not match is denied, even with the right permission.
@@ -228,7 +228,7 @@ Four situations narrow a session below what the member actually holds. In all fo
 - **Permission impersonation.** An administrator previews the product as a lower permission set. See [Assigning Permissions](/platform/permissions-assigning).
 - **Event app sign-in.** A ticket holder or host signing in with a one-time email code gets member-level access plus the Event Manager family only. Organization-wide administration is never reachable that way, even for an administrator.
 - **Scoped API tokens.** A token is limited to the categories chosen when it was created, and cannot inherit the organization administrator shortcut. See [API](/platform/api).
-- **Connected apps.** An app acting with its own credentials is capped at plain member access.
+- **Connected apps.** An app members sign in to with Orgo sees only who the member is and their own profile. An AI assistant reaches only the areas an Orgo administrator approved when connecting it. See [Orgo MCP](/platform/mcp).
 
 ---
 

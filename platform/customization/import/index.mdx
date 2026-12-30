@@ -47,8 +47,8 @@ on the step card picks it up again.
   <Step title="Map the columns">
     A sheet-style view of your file, one settings panel per column. For every column you
     choose where its values go, and Orgo proposes a destination from the header you wrote.
-    See [Mapping columns](/platform/customization/import/mapping-columns), and, on member
-    and contact files, [Custom fields](/platform/customization/import/custom-fields). Where
+    See [Mapping columns](/platform/customization/import/mapping-columns), and, on member,
+    contact and company files, [Custom fields](/platform/customization/import/custom-fields). Where
     a row has to find a record you already have (a payer, a role, a company), a strip of
     tiles shows what a sample of your rows would match, see
     [Linking to existing records](/platform/customization/import/linking-records).
@@ -87,6 +87,17 @@ An organisation runs one import at a time. If you start another while one is run
 while a check is running), the new one waits its turn: the card says **Waiting for another
 import to finish**, or **Waiting: 2 ahead**, and starts by itself.
 
+### An import is stuck, queued or not moving
+
+- **It says it is waiting.** Another import of your organisation is running or being checked.
+  Yours starts by itself when that one finishes.
+- **The counts have not moved for a few minutes.** That is normal on a large file, because
+  counts move one batch at a time.
+- **The counts have not moved for more than about 15 minutes.** Contact Orgo support with the
+  time you started the import. Do not upload the file again: a second run would wait behind
+  the first one. Only the Orgo team can release a run that stopped, and the rows from the
+  batches it finished stay in Orgo.
+
 ---
 
 ## What you can import
@@ -100,7 +111,7 @@ import to finish**, or **Waiting: 2 ahead**, and starts by itself.
 | **Events** | Events, Event Attendance |
 | **Badges** | Badge Types, Badges, Badge Assignments |
 | **Modify existing records** | Modify Users, Modify Contacts |
-| **Standalone imports** | Forms |
+| **Standalone imports** | Forms, Mailchimp, Brevo, Airtable |
 
 Which cards you see depends on your modules, not on your permissions: Local Centers needs
 the Local Centers module, Units needs **Enable Organizational Units**, the three product
@@ -109,7 +120,7 @@ Company Members need Companies, the three badge steps need Gamification, and For
 the Form Builder. Users, Contacts, Roles, User Roles and the two modify steps are always
 there. **Contacts** carries an **Optional** tag.
 
-The twentieth type, **List members**, is not on this page. To add people to a manual list
+One more type, **List members**, is not on this page. To add people to a manual list
 from a spreadsheet, open the list itself and use the CSV import inside it. See
 [Lists and Segments](/platform/users/lists).
 
@@ -119,6 +130,27 @@ not depend on the other steps and can run at any time. See [Forms](/platform/cus
 
 What each type reads, which columns are required, and what it treats as the same record on
 a second run: [Import reference](/platform/customization/import/reference).
+
+### Importing contacts from Mailchimp, Brevo or Airtable
+
+These three cards read the people straight from the other service, with no file to export. You
+connect with a key, choose what to bring in, and Orgo fetches it.
+
+| Source | Key it asks for | What you choose |
+|---|---|---|
+| **Mailchimp** | An API key (Profile, Extras, API keys) | One audience, and the tags and saved segments that should also become lists |
+| **Brevo** | An API key (SMTP & API, API keys) | The lists and segments to import |
+| **Airtable** | A personal access token with the scopes `data.records:read` and `schema.bases:read` | A base, its tables, and the field that holds the email |
+
+- People already in Orgo are matched by email. Everyone else becomes a contact, not a member.
+- Tags from Mailchimp arrive as tags. Tags you pick, Brevo lists and segments, and Airtable
+  tables also become static lists with the same people.
+- People who unsubscribed in Mailchimp, or whom Brevo no longer emails, are unsubscribed in
+  Orgo too. Airtable never unsubscribes anyone.
+- A Mailchimp segment comes in as **Automatic** (keeps following the same tags in Orgo) or as a
+  **Snapshot** (the people in it today). A Brevo segment is always a snapshot.
+- Orgo keeps the key encrypted for the next import. **Disconnect** deletes it; lists and
+  contacts already imported stay.
 
 ---
 
@@ -212,7 +244,8 @@ What it does:
 
 - **Deletes the records the run created**: members, contacts, chapters, units, roles, role
   assignments, companies and company memberships, products, price tiers, payments, events,
-  attendance, list memberships and form responses.
+  attendance, list memberships and form responses. Lists that a Mailchimp, Brevo or Airtable
+  import created are deleted too.
 - **Puts back the earlier values** on records a run updated, from a copy taken row by row
   as it ran. This covers Modify Users, Modify Contacts, and Users or Contacts runs set to
   update existing people. The confirmation warns that if other imports or admins changed
@@ -227,6 +260,9 @@ What it does:
   if nothing else uses them, and deletes a form the run created if no responses remain.
 
 <Warning>
+Before rolling back an import that is several months old, write to Orgo support. People and
+data may depend on those records by now, and a rollback cannot be undone.
+
 Rollback does not remove badge types, badges or badge awards loaded by the badge imports.
 Remove those by hand.
 </Warning>

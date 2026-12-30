@@ -7,7 +7,7 @@ The Orgo API accepts several authentication methods. The one you should use depe
 
 | Method | Who uses it | Header |
 |---|---|---|
-| **OAuth 2.0** | A third-party app or agent acting as a member | `Authorization: Bearer <access_token>` |
+| **OAuth 2.0** | A third-party app members sign in to with Orgo, or an AI assistant an administrator connects | `Authorization: Bearer <access_token>` |
 | **Api-Token** | Servers, scripts, CRON jobs you control | `Api-Token: <token>` |
 | **Session JWT** | A person who signed in with a password, an emailed code, a social button or their organization's identity provider | `BEARER_<tenant slug>` cookie, or `Authorization: Bearer <jwt>` |
 | **X-Contact-Hash** | An emailed contact opening an event link | `X-Contact-Hash: <hash>` |
@@ -15,7 +15,7 @@ The Orgo API accepts several authentication methods. The one you should use depe
 
 Two quick rules of thumb:
 
-- Building an app that logs members in **as themselves**? Use **OAuth 2.0**. It is the supported path for third-party apps and agents.
+- Building an app that logs members in **as themselves**? Use **OAuth 2.0**. It tells your app who the member is; it does not open the rest of the API.
 - Running a backend job that acts **as itself**, with no end user in the loop? Use an **Api-Token**.
 
 <Note>
@@ -46,7 +46,7 @@ curl https://acme.orgo.space/.well-known/openid-configuration
 | `userinfo_endpoint` | `{issuer}/api/v1/oauth/userinfo` |
 | `jwks_uri` | `{issuer}/api/v1/oauth/jwks.json` |
 | `registration_endpoint` | `{issuer}/api/v1/oauth/register` |
-| `scopes_supported` | `["profile","email","groups","roles"]` |
+| `scopes_supported` | `["profile","email","groups","roles","financial","events","members","communications","website","read_only","full_access"]` |
 | `response_types_supported` | `["code"]` |
 | `grant_types_supported` | `["authorization_code","refresh_token"]` |
 | `code_challenge_methods_supported` | `["S256"]` |
@@ -83,7 +83,7 @@ Two kinds of client, differing in whether a secret exists.
   </Tab>
 
   <Tab title="Confidential (admin-created)">
-    A user with organization-wide admin rights creates the app at **Settings → Developers → OAuth Apps** (the screen appears when the API module is on). This issues both a `client_id` and a `client_secret`, and the client **must** authenticate at the token endpoint.
+    An Orgo administrator creates the app at **Settings → Developers → OAuth Apps** (the screen appears when the API module is on). This issues both a `client_id` and a `client_secret`, and the client **must** authenticate at the token endpoint.
 
     Store the secret server-side only. See [OAuth Server](/platform/oauth) for the admin side.
   </Tab>
@@ -210,29 +210,19 @@ Tokens are also **revocable server-side**, and revocation takes effect on the ne
 
 ### What actually bounds a token
 
-Two limits surprise most integrators. Neither is configurable per request.
-
-**An app acts as a member, never as an administrator.** A token issued to an app that a tenant admin created is capped to member level (`ROLE_USER`), regardless of what the authorizing member can do in the Orgo UI. If a tenant administrator authorizes your app, your token still cannot perform administrator actions.
-
-**Read-only apps are gated by HTTP method.** Every app is flagged either read-only or permitted to act on the member's behalf. A read-only app may use `GET`, `HEAD` and `OPTIONS` only; any `POST`, `PUT`, `PATCH` or `DELETE` is rejected with `403`:
+**A sign-in token identifies the member and opens nothing else.** With the `profile`, `email`, `groups` and `roles` scopes, a token reaches `GET /api/v1/oauth/userinfo` and `/api/v1/me` (plus the public discovery documents). Any other endpoint is rejected with `403`, whoever authorized the app and however it is registered:
 
 ```
-This application has read-only access and may not act on your behalf.
+The granted OAuth scope does not include this resource.
 ```
 
-<Warning>
-The gate is by **HTTP method, not intent**. An endpoint that performs a read via `POST` (some search endpoints do) is still blocked for a read-only app. If your integration needs those, it must be registered with acting enabled.
-</Warning>
+For any other data, call the API from your server with an [Api-Token](#api-token-server-to-server).
 
-The consent screen shows the member which of these applies before they approve.
+**AI assistant connections can reach more.** The scopes `financial`, `events`, `members`, `communications`, `website`, `read_only` and `full_access` are offered on the consent screen only when an **Orgo administrator** connects a supported AI assistant. Both conditions are checked again on every request: if the person stops being an Orgo administrator, the token falls back to identity only. See [Orgo MCP](/platform/mcp#what-the-connector-may-reach).
 
 ### Scopes
 
-`profile`, `email`, `groups` and `roles` are advertised in discovery, shown on the consent screen, and recorded in the token's `scope` claim.
-
-<Note>
-Scopes describe what an application **requests** and what the member **approves** when they authorize it. What the resulting token can actually reach is bounded by the member-level cap and the application's read-only / act-on-behalf setting described above.
-</Note>
+The approved scopes are shown on the consent screen and recorded in the token's `scope` claim. `profile`, `email`, `groups` and `roles` decide which identity claims `userinfo` returns.
 
 Request only the scopes you need. It keeps the consent screen short and makes it clearer to the member what they are approving.
 
@@ -363,7 +353,7 @@ If you arrived here from a `Deprecation` header, this is the flow you are using.
 
 `verify-success-token-sso` returns a flat member profile (`id`, `cardId`, `firstName`, `lastName`, `email`, `status`, `localCenter`, `town`, membership dates) alongside a **1-year** access token with no refresh token. The access token is minted once per login; re-reading the profile does not mint a new one or invalidate the existing token.
 
-Only the token exchange is deprecated. Creating apps and regenerating their secrets is **not** deprecated, and tokens issued this way are subject to the same [member-level cap and read-only gate](#what-actually-bounds-a-token) as OAuth tokens.
+Only the token exchange is deprecated. Creating apps and regenerating their secrets is **not** deprecated, and tokens issued this way are capped to member level, whoever signs in. If the app's **Access level** is off, they may use `GET`, `HEAD` and `OPTIONS` only.
 
 ### Migrating to OAuth 2.0
 
@@ -371,7 +361,8 @@ Only the token exchange is deprecated. Creating apps and regenerating their secr
 2. Replace the `request-token-sso` redirect with `GET /authorize`, adding PKCE.
 3. Replace `verify-success-token-sso` with `POST /api/v1/oauth/token`.
 4. Replace the profile payload from `verify-success-token-sso` with `GET /api/v1/oauth/userinfo`.
-5. Expect a **1-hour access token plus a rotating refresh token** instead of the legacy 1-year token, so add refresh handling before you switch.
+5. If your app calls endpoints other than `/me` with the member's token, move those calls to an [Api-Token](#api-token-server-to-server) on your server. An OAuth sign-in token cannot make them.
+6. Expect a **1-hour access token plus a rotating refresh token** instead of the legacy 1-year token, so add refresh handling before you switch.
 
 ---
 
@@ -391,7 +382,7 @@ Only the token exchange is deprecated. Creating apps and regenerating their secr
   </Accordion>
 
   <Accordion title="I'm building an AI agent that acts for a member">
-    **OAuth 2.0**, registered with acting enabled. Remember the two bounds: the token is capped to member level, and a read-only app cannot issue any `POST`, `PUT`, `PATCH` or `DELETE`, including reads implemented as `POST`.
+    An OAuth sign-in token gives your agent the member's identity and own profile only. To work with other data, run the agent on your server with an **Api-Token**, scoped to the categories it needs. To connect an existing assistant such as Claude, use [Orgo MCP](/platform/mcp).
   </Accordion>
 
   <Accordion title="I want password-less login by email code">
@@ -422,8 +413,9 @@ Only the token exchange is deprecated. Creating apps and regenerating their secr
 | `404 Not Found`, message `No user associated with this API Token.` | The **Api-Token** is unknown, expired or revoked | Check the token and the host. A bad Api-Token is a `404`, not a `401` |
 | `403 Forbidden`, message `This API token has read-only access.` | A read-only **Api-Token** was used for a write | Use a read/write token, or switch the call to `GET` |
 | `403 Forbidden`, message `This API token is not scoped for this resource.` | A scoped **Api-Token** reached outside its categories or level | Create a token with the category and `write` level you need |
-| `403 Forbidden`, message `This application has read-only access and may not act on your behalf.` | A read-only **OAuth app** attempted a non-`GET`/`HEAD`/`OPTIONS` call | The app must be registered with acting enabled, see [what bounds a token](#what-actually-bounds-a-token) |
-| `403 Forbidden` (other) | Authenticated, but the member lacks permission. Remember an app token is capped to member level | Check the member's role for this resource |
+| `403 Forbidden`, message `The granted OAuth scope does not include this resource.` | An **OAuth** sign-in token called something other than `userinfo` or `/me` | Use an Api-Token for that call. For an AI assistant, reconnect it and approve the area, see [what bounds a token](#what-actually-bounds-a-token) |
+| `403 Forbidden`, message `This application has read-only access and may not act on your behalf.` | An app registered as read-only attempted a non-`GET`/`HEAD`/`OPTIONS` call | Use an Api-Token for writes |
+| `403 Forbidden` (other) | Authenticated, but the member lacks permission | Check the member's role for this resource |
 | `404 Not Found` | Resource exists but in a different tenant | Confirm you are calling the correct subdomain, see [Tenancy](/api-reference/concepts/tenancy) |
 
 Token-endpoint errors use the RFC 6749 envelope instead, see [client authentication](#client-authentication). The other envelopes are listed in [Errors](/api-reference/concepts/errors#error-envelopes).

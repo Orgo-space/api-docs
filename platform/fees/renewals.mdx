@@ -41,7 +41,7 @@ to members whose validity date falls exactly on a milestone:
 
 | When | Email |
 |---|---|
-| About a month before expiry | **1 Month Reminder** |
+| 30 days before expiry | **1 Month Reminder** |
 | 7 days before expiry | **7 Days Reminder** |
 | On the expiry date | **Renewal Day Notice** |
 | The day after expiry | **Lapsed Reminder** |
@@ -60,7 +60,7 @@ valid to **30 June 2026**, and taking that date as an **example**:
 
 | Sent at 18:00 UTC on | Email |
 |---|---|
-| 30 May 2026 | 1 Month Reminder |
+| 31 May 2026 | 1 Month Reminder |
 | 23 June 2026 | 7 Days Reminder |
 | 30 June 2026 | Renewal Day Notice |
 | 1 July 2026 | Lapsed Reminder |
@@ -132,7 +132,7 @@ member still counts as paid, and a lifetime level stays active forever when
 Once the fee is no longer active:
 
 - their status shows unpaid on their profile and in the member directory, and
-  **My Membership Fee** in their own menu carries a **Due** tag;
+  **Membership Fee** in their own menu carries a **Due** tag;
 - member-only ticket prices stop: events return an empty member-price list, so
   they see the public price;
 
@@ -168,7 +168,8 @@ needs the Company module on as well as **Company Fee Payment Mandatory**.
 Off by default, available only when fees are mandatory: **Auto-deactivate on Fee
 Expiry** plus **Days Until Deactivation** (1 to 365; a tenant with a delay outside
 that range is skipped rather than deactivated). A daily 07:00 UTC job sets any
-active member whose validity date is older than the delay to inactive, skipping
+active member to inactive once the delay has passed after the end of their grace period
+(validity date, plus **Fee Valid Months** and **Fee Valid Days**, plus the delay), skipping
 user types not eligible for a fee and lifetime levels when lifetime membership is
 enabled.
 
@@ -180,16 +181,32 @@ imported as inactive once their payments are imported, and after a fee-settings
 change recalculates every member's date.
 
 <Warning>
-The delay counts from the validity date itself, not from the end of the **Fee
-Valid Days** or **Fee Valid Months** grace window. If you set both, the
-deactivation delay is the number that decides when the account is switched off.
+The delay is added to the grace period, it does not replace it. With **Fee Valid
+Days** at 30 and **Days Until Deactivation** at 15, a member whose fee is valid until
+30 June is deactivated about 45 days later, not 15.
 </Warning>
+
+### Lapsed members become contacts
+
+With **Lapsed members become contacts** on, members the daily job deactivated are
+listed under **Contacts** → **Former members** and receive the newsletters you send to
+contacts. It is off by default. An Orgo administrator turns it on under **Settings** →
+**Modules** → **Payments & Fees** → **Membership fees** → **Membership Requirements**; it
+appears only while **Fee Payment Mandatory** and **Auto-deactivate on Fee Expiry** are on.
+
+- **Days inactive before becoming a contact** (0 to 365) sets the wait, counted from the
+  day the member was deactivated. 0 means right away.
+- The member record is kept, with its history. Nothing is converted or deleted.
+- They can still sign in to pay, and reach only the payment page until they do. Paying
+  makes them an active member again and takes them off **Former members**.
+- It applies to members the job deactivates from then on, not to people who were already
+  inactive when you turned it on, or whom an administrator set to inactive by hand.
 
 ---
 
 ## How a member renews
 
-From the user menu, **My Membership Fee**, or from their profile's fee tab:
+From the user menu, **Membership Fee**, or from their profile's fee tab:
 
 <img src="/images/platform/fees/member-fee-card-due.png" alt="The fee tab of a member profile, with the combined total above an organisation fee card and a local fee card, each showing the level, what it costs and a history of periods marked paid or unpaid, and a Pay button on the unpaid local fee" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
 
@@ -202,11 +219,11 @@ From the user menu, **My Membership Fee**, or from their profile's fee tab:
 
 **Subscribing before expiry.** A member who is still covered can set up automatic renewal once the advance-payment window opens, without paying twice for the days they have left. The card is saved now and the first charge falls on the day their current membership ends, so the panel says nothing is charged today and names the amount and that date. The subscription stays pending until the card is saved, and an unfinished attempt is cancelled when they try again. A one-time donation cannot be added to that first payment, because there is nothing to charge it against today. With **Donations count towards membership** on, membership runs from the payment day instead, so the subscription bills immediately as it always did.
 
-Members can switch membership level only while their membership has expired or
-they are inside the advance-payment window (the same moment they are allowed to
-pay), and only when more than one level is available to them. An administrator
-who has both finance and member-management rights over that member can change
-their level at any time.
+**Changing plan.** Members can change their own membership level at any time with
+**Change plan** on their fee card, as long as more than one level is available to them
+and no bank transfer is in progress. Periods already paid keep their price; the new
+level applies from the next unpaid period. An administrator who has both finance and
+member-management rights over that member can change it for them.
 
 **Renewing early.** Paying is always allowed once the membership has expired or
 was never paid. Before expiry it is allowed only inside the advance-payment
@@ -217,6 +234,10 @@ window, at **Settings** → **Payments & Fees** → **Membership fees** →
 |---|---|---|
 | **Advance Payment Window (Months)** | Fees with a period of 2 months or more | 1 month |
 | **Advance Payment Window (Days)** | Monthly fees | 7 days |
+
+To let members pay further ahead, raise these numbers. A renewal paid ahead is charged at
+the price valid for the period being bought, so a price change already scheduled for that
+period applies.
 
 After any payment the validity date is set to the end of the last period paid
 for, so an early renewal extends the membership rather than restarting it from
@@ -244,13 +265,43 @@ inside a grace window: with **Fee Valid Months** set to 1, a member who pays on
 
 ---
 
+## A member replaced their card, or a renewal failed
+
+The member fixes this themselves, on the **Fee** tab of their own profile
+(`https://your-orgo-address/me?tab=fees`). No administrator can see, replace or charge a member's card.
+
+**To replace the card before the next renewal**, the member presses **Change** beside the
+saved card on their fee card, enters the new one and presses **Save card**. The next
+renewal is charged to the new card. If the new card is declined, the old one stays in use.
+
+**When a renewal payment failed**, the fee card says that the renewal did not go through
+and offers:
+
+- **Use another card**: enter a new card, which pays the renewal now and is kept for the
+  next ones;
+- **Try this card again**: charge the same card once more, for example after topping up
+  the account. It is not offered when the card has expired.
+
+The bank may ask the member to approve the payment. The membership usually updates within
+a minute. The **Renewal Failed** email links straight to this page. In the iPhone app the
+card cannot be changed or the renewal paid: the member opens the page in a browser.
+
+It works the same for a chapter fee. There is a saved card only while the member has an
+automatic renewal. A member who paid once enters a card the next time they pay.
+
+---
+
 ## Stopping an automatic renewal
 
-A subscriber's fee card reads "Auto-renewing membership" with an action to cancel
-it, then "Auto-renewal ending" with the last day they are covered. Only the
-member themselves or someone with the Financial (Organization) permission can cancel.
+A subscriber's fee card reads **Auto-renewal is on**, with **Turn off** beside it. After
+that it reads **Auto-renewal is off**, with the date the membership is active until and
+**Turn on** to resume. Only the member themselves or someone with the Financial
+(Organization) permission can turn it off.
 
-Cancelling stops future charges. It does not refund anything already paid and it
+If a renewal payment has already failed, turning auto-renewal off ends the subscription
+at once, and the overdue payment is not tried again.
+
+Otherwise, turning it off stops future charges. It does not refund anything already paid and it
 does not end the current period early: the member stays active until the period
 they paid for runs out, and from that point counts as a one-time payer, reminders
 included.
@@ -283,7 +334,9 @@ included.
 
   <Accordion title="A member on automatic renewal was not renewed">
     Either the card was declined, in which case Stripe's failure notice reaches
-    Orgo and the member is sent **Renewal Failed**, or there was never a
+    Orgo and the member is sent **Renewal Failed** (they can then
+    [pay it or use another card](#a-member-replaced-their-card-or-a-renewal-failed)
+    themselves), or there was never a
     subscription in the first place. The second case is the common one: a payment
     an administrator recorded by hand, or a bank transfer, leaves no card on file,
     so a level being sold as recurring does not by itself make the member a
@@ -293,11 +346,10 @@ included.
 
   <Accordion title="A member cannot switch to the level I told them to pick">
     The level chooser only offers levels that are not archived, not company only,
-    not hidden from members, and it only appears to the member while their
-    membership has expired or the advance-payment window is open, and more than
-    one level is open to them. A level marked
+    not hidden from members. It appears only when more than one level is open to
+    the member and no bank transfer is in progress. A level marked
     **Admins only** is invisible to them by definition: an administrator has to
-    assign it, and can do so at any time rather than only at expiry.
+    assign it.
   </Accordion>
 
   <Accordion title="Auto-deactivation ran but some expired members are still active">

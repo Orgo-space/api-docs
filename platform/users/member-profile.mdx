@@ -212,7 +212,7 @@ The cards of **Account and security**:
 | Card | What it does | Who sees it |
 |---|---|---|
 | **Timezone**, **Interface language** | **Change** the member's timezone. The interface language belongs to the browser, so it is offered on your own profile only and only when your organisation offers more than one language. | The member and `ADMIN_LOCAL` |
-| **Email** | Shows the **Account email** with **Change**. A member verifies with a 6-digit code sent to the current address, then one to the new address, and is signed out afterwards. An administrator with `ADMIN_LOCAL` over the chapter, or `HR_TENANT`, types the new address directly. A parent managing a child can also change it. | The member, `ADMIN_LOCAL`, `HR_TENANT` or a managing parent |
+| **Email** | Shows the **Account email** with **Change**. A member verifies with a 6-digit code sent to the current address, then one to the new address, and is signed out afterwards. `HR_TENANT`, or an admin of the member's own chapter over a member with fewer rights than theirs, types the new address directly; the old address is told. See [Email changes](/platform/users/troubleshooting-access#email-changes). A parent managing a child can also change it. | The member, `ADMIN_LOCAL`, `HR_TENANT` or a managing parent |
 | **Password** | **Change password**. A member sets a new password and confirms with a 6-digit code sent by email. For another member, `HR_LOCAL` or a managing parent gets **Send password reset email**. | The member, `HR_LOCAL` over their chapter or a managing parent |
 | **Multi Factor Authentication** | A switch for a second sign-in factor. It cannot be switched off by a member who has `HR_TENANT` or `FINANCIAL_TENANT`. | Everyone, with the MFA module on |
 | **Blocked members** | Members you blocked, with **Blocked on** and **Unblock**. Their posts and comments are hidden from you meanwhile. | Your own profile only |
@@ -312,7 +312,11 @@ A redirect to Edit opens the Profile instead when you may not edit that member, 
   </Accordion>
 
   <Accordion title="How do I reset another member's password, suspend them or change their email?">
-    Open that member's Settings view by adding `?tab=settings` to their profile address (`/user/{id}?tab=settings`). Under **Account and security**: **Password** has **Send password reset email** (`HR_LOCAL`), **Email** lets `ADMIN_LOCAL` or `HR_TENANT` type a new address directly, and **Close account** has **Suspend account** and **Reactivate account** (`ADMIN_LOCAL`).
+    Open that member's Settings view by adding `?tab=settings` to their profile address (`/user/{id}?tab=settings`). Under **Account and security**: **Password** has **Send password reset email** (`HR_LOCAL`), **Email** lets `HR_TENANT` or an admin of the member's own chapter type a new address directly (a chapter admin cannot do it for a fellow admin, see [Email changes](/platform/users/troubleshooting-access#email-changes)), and **Close account** has **Suspend account** and **Reactivate account** (`ADMIN_LOCAL`).
+  </Accordion>
+
+  <Accordion title="Can an administrator change a member's profile photo?">
+    Yes, while **Admin Can Change Profile Images** is on (**Settings** → **Modules** → **Users & Profiles** → **Configuration**, on by default). Organization admins and Orgo administrators then see the camera button on every member's photo, and chapter admins on the photos of members of their own chapter. HR rights alone do not show it. With the setting off, only the member, or a parent managing a child's profile, can change the photo.
   </Accordion>
 
   <Accordion title="Who can add tags to a member?">

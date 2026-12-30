@@ -110,9 +110,9 @@ Bank transfer is separate: an offline method you record by hand. See [Recording 
 
 ## Chapter accounts
 
-A chapter (local center) can connect its **own** Stripe account. When it has one, local fees charged to that chapter settle there. When it does not, the charge falls back to the organisation's account, so the chapter is never blocked, its money simply lands centrally.
+A chapter (local center) can connect its **own** Stripe account. When it has one, local fees charged to that chapter settle there. When it does not, the charge falls back to the organisation's account only when **Fixed Starting Date for Fees** is on. With that setting off, a card payment for the chapter fee is refused until the chapter connects its account.
 
-A chapter's own Stripe account is used by any product the chapter owns, not just fees: a donation campaign or ticket product that belongs to a chapter charges the chapter's account. The fall-back differs, though. Fee payments fall back to the organisation account when the chapter has none. Donation and ticket checkouts do not: connect the chapter's account before selling anything the chapter owns. Donation widgets are the exception and always charge the organisation account.
+Only fees follow the chapter. Event tickets always charge the organisation's account, including tickets for a chapter's event. Gifts on a donation page or a donation widget are charged to the organisation's account too, even when the campaign belongs to a chapter. A chapter campaign still needs the chapter's own account connected before **One-off** or **Recurring** can be switched on in its form.
 
 <Warning>
   A chapter can only be given its own currency once it has its own Stripe account, and that currency is immutable afterwards. Both rules exist to prevent double currency conversion.
@@ -173,7 +173,7 @@ Test mode is not a switch in your settings. Orgo runs against live Stripe keys; 
   </Accordion>
 
   <Accordion title="A chapter's fees are landing in the national account">
-    That chapter has not connected its own Stripe account. Until it does, its charges fall back to the organisation account by design.
+    That chapter has not connected its own Stripe account and **Fixed Starting Date for Fees** is on, so its fee charges fall back to the organisation account by design until it does.
   </Accordion>
 </AccordionGroup>
 

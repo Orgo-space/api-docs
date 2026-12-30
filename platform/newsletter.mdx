@@ -60,7 +60,8 @@ Three steps: **Configuration**, **Design content**, **Preview & send**.
     **Campaign title** is internal, **Email subject** is what recipients see.
     **Sender name** defaults to your organization's short name and **Reply-to
     email** to its contact email; override either per campaign. The reply-to must
-    be a real email address, or the save is refused.
+    be a real email address, or the save is refused. If your organization has a verified
+    domain, **Sender email** lets you choose the address the campaign is sent from.
   </Step>
   <Step title="Choose the audience and a template">
     Pick a recipient option below (its recipient count appears next to it), the
@@ -88,7 +89,7 @@ has gone out. Content auto-saves in the editor.
 |---|---|
 | **All members and contacts** | Every subscribed member plus every subscribed contact. Organization-wide communication managers get a **Local center** dropdown (when local centers are enabled) that narrows the send to one center |
 | **Members from a group** | The members of one group, role group, or local center. Leaving the group empty sends to all members |
-| **All subscribed contacts** | Contacts only, no members. Gains the same **Local center** dropdown when contacts are assigned to local centers |
+| **All subscribed contacts** | Contacts only, no members. When **Lapsed members become contacts** is on, former members are included, see [Renewals](/platform/fees/renewals#lapsed-members-become-contacts). Gains the same **Local center** dropdown when contacts are assigned to local centers |
 | **From a list** | A [user list](/platform/users/lists), static or dynamic |
 | **Event attendees** | Everyone registered for one event, members and external registrants, except people who answered that they are not attending |
 
@@ -119,7 +120,8 @@ registered who has not declined.
 Every campaign is either **Marketing** or **Informational**.
 
 - **Marketing** (the default) is sent only to people subscribed to the
-  newsletter.
+  newsletter who have not stopped the list the campaign belongs to (see
+  [Newsletter lists](#unsubscribes-and-public-links)).
 - **Informational** is sent to everyone the audience selects, whether or not
   they are subscribed. Use it only for essential notices such as a change of
   venue or a legal notice, not for promotion. The recipient count updates when
@@ -180,7 +182,8 @@ Two ways to reuse a campaign:
 
 | Behaviour | Detail |
 |---|---|
-| Queue | The audience is frozen into a list of recipients when you press Send, and the emails are then delivered in the background, so a large send arrives over minutes rather than all at once |
+| Audience | Worked out when the campaign goes out, not when you schedule it. People who join the list, register for the event or subscribe between scheduling and sending are included, and people who unsubscribe are left out. The count shown on a scheduled campaign is refreshed while it waits |
+| Queue | The list of recipients is fixed when sending starts (when you press Send, or at the scheduled time), and the emails are then delivered in the background, so a large send arrives over minutes rather than all at once |
 | Resend guard | A campaign that is already **Sending** or **Sent** cannot be sent or scheduled again, and a resend to the same recipient is skipped even if the queue retries |
 | Schedule window | At least 2 minutes in the future, on a 15-minute boundary (:00, :15, :30, :45), because the scheduler runs every 15 minutes. Today is the earliest selectable date, so a send later this afternoon is fine |
 | Schedule fields | Date, time, and timezone (defaults to your own timezone, falling back to the organization's) |
@@ -242,7 +245,7 @@ Numbers come from the mail provider's delivery events, not from the send:
 - **Opened** and **Clicks** are unique per recipient, not per event. Open
   tracking needs the mail client to load images, so real opens are undercounted.
 - Results are cached, refreshed when older than five minutes or when a newer
-  delivery event arrives, and frozen 30 days after the last event. **Refresh**
+  delivery event arrives, and frozen 30 days after the campaign was sent. **Refresh**
   re-reads them on a sent campaign.
 - Values are capped so sent never exceeds the recipient count and opens and
   clicks never exceed sent, so a figure can differ slightly from a raw event
@@ -266,13 +269,25 @@ out from their mail client without opening it. If your design has no unsubscribe
 placeholder, Orgo appends an unsubscribe link (and, for members, a link to their
 notification preferences) to the footer before sending.
 
-The footer link opens an unsubscribe page that works without signing in. It
-offers two buttons, **Unsubscribe Email Newsletter** and **Unsubscribe ALL email
-notification**, and nothing changes until one is pressed. Afterwards the page
-shows a success message and a link to log in (or to the dashboard, for someone
-already signed in).
+**Each chapter has its own newsletter list.** The organization has one list and
+every local center has one. A campaign that belongs to a chapter goes out on that
+chapter's list, and every other campaign on the organization's. A person can stop
+one list and keep the others.
 
-- **A member** who unsubscribes from the newsletter stops receiving campaigns on
+- **The unsubscribe button in the mail app** stops only the list the campaign
+  belongs to.
+- **The unsubscribe link in the footer** opens the **Email preferences** page,
+  without signing in. It has a switch for each list, with **Save preferences**,
+  and two buttons: **Unsubscribe from all newsletters** and **Stop all emails,
+  including events and votes**. Nothing changes until the person saves or presses
+  a button.
+- That page can only stop emails. To turn a list back on, a member signs in and
+  uses the switches under **Receive newsletters from** in their notification
+  settings.
+
+What the two buttons do:
+
+- **A member** who unsubscribes from all newsletters stops receiving campaigns on
   every Orgo account that uses the same email address, in every organization.
   The other button also switches off all their notification emails.
 - **Someone who is not a member**, such as a contact who joined through a signup
@@ -281,8 +296,13 @@ already signed in).
 - The unsubscribe is counted against the campaign the link came from. It adds to
   that campaign's **Unsubscribed** figure and appears in its **View recipients**
   list.
-- The link works once. Opening it again shows an error, which is harmless
-  because the person is already unsubscribed.
+- After someone unsubscribes from everything, older links stop working. An error
+  there is harmless, because the person is already unsubscribed.
+
+Administrators see the same switches, **Receive newsletters from**, on a member's
+notification settings and on a contact's page. The organization's list can be
+switched by organization-wide communication managers, a chapter's list by the people
+who may send that chapter's newsletters. HR can see the switches but not change them.
 
 Orgo does not re-subscribe anyone for you after they opt out. An organization HR
 manager can switch a contact back on with **Subscribe** on the contact's panel,
@@ -312,9 +332,16 @@ the email at its desktop width with columns side by side.
     Check the account is active, has an email address, has newsletter email on
     in their notification settings (unless the campaign is **Informational**),
     and fell inside the audience, including the chapter the campaign belongs to.
-    Then check whether the profile carries an **Emails not delivered** tag, and
+    Check that they have not stopped the list the campaign belongs to, under **Receive
+    newsletters from**. Then check whether the profile carries an **Emails not delivered** tag, and
     read the [email log](/platform/emails/email-log) and the CSV export, which
     record bounces and rejections per recipient.
+  </Accordion>
+
+  <Accordion title="Will people who register after I schedule the email get it?">
+    Yes, if they are in the audience when it goes out. The recipients of a scheduled
+    campaign are worked out at the scheduled time. Someone who registers after it has
+    gone out does not get it: send them a new message.
   </Accordion>
 
   <Accordion title="Sending an email about one event">

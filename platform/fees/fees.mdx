@@ -103,8 +103,10 @@ All three steps need an Orgo administrator.
 | **Continuity Mandatory** | Membership Requirements | off | Requires an unbroken payment history. |
 | **Require Contract for Membership** | Membership Requirements | off | Members must sign the membership contract before paying. |
 | **Company Fee Payment Mandatory** | Membership Requirements | off | Gates company members on the company's fee instead of their own. |
-| **Auto-deactivate on Fee Expiry** | Membership Requirements | off | Sets members inactive after expiry. Requires **Fee Payment Mandatory**. |
-| **Days Until Deactivation** | Membership Requirements | none | Grace before deactivation, 1 to 365 days. The job runs daily at 07:00 UTC. |
+| **Auto-deactivate on Fee Expiry** | Membership Requirements | off | Sets members inactive after expiry. Requires **Fee Payment Mandatory**. See [Automatic deactivation](/platform/fees/renewals#automatic-deactivation). |
+| **Days Until Deactivation** | Membership Requirements | none | Days between the end of the grace period (**Fee Valid Days** and **Fee Valid Months**) and deactivation, 1 to 365. The job runs daily at 07:00 UTC. |
+| **Lapsed members become contacts** | Membership Requirements | off | Lists members the daily job deactivated as former members under Contacts, and sends them the newsletters meant for contacts. Shown only while **Fee Payment Mandatory** and **Auto-deactivate on Fee Expiry** are on. See [Lapsed members become contacts](/platform/fees/renewals#lapsed-members-become-contacts). |
+| **Days inactive before becoming a contact** | Membership Requirements | 0 | How long after deactivation that happens, 0 to 365 days. 0 means right away. |
 
 A **Checkout donation** section (shown once a membership fee product is selected) adds an optional gift to the membership checkout: **Offer a donation at membership checkout**, **Allow a custom donation amount** with a **Minimum amount** and **Maximum amount**, and the **Prompt shown to members** (the default prompt is "Add a donation?"). The suggested amounts are tiers you add on the product's **Membership levels** tab, under **Checkout donation add-ons**. A gift added this way is recorded as its own payment row on the same card charge, and the membership row is reduced by the gift so the rows add up to what was charged.
 
@@ -181,7 +183,7 @@ Exemption comes from the user type, not the individual: a user type with **Not e
 |---|---|
 | **Online** | Members pay from their profile's fee tab or a payment link, but only once their fee has expired or the advance-payment window has opened. |
 | **Bank transfer** | With **Allow Bank Transfer Payments** and **Enable Membership Payments via Bank Transfer** on, and the Invoices module configured, a member raises an unpaid membership invoice and gets your account details plus the invoice's series code as the identifier to quote. It is settled with **Mark as paid** on that invoice, and never appears on **Fee payments**. |
-| **Mark as paid** | With **Allow Mark as Paid** on, an admin picks the periods to settle on the member's fee tab. If part of the period is already covered, Orgo records only the remainder. On a flexible-amount level the administrator also picks the amount (see below). |
+| **Mark as paid** | With **Allow Mark as Paid** on, an admin picks the periods to settle on the member's fee tab. If part of the period is already covered, Orgo shows what the earlier payments cover before you confirm and records only the remainder. On a flexible-amount level the administrator also picks the amount (see below). |
 | **By someone else** | A parent listed as managing a member can pay for them, and companies can cover their members. A company-covered member sees "Membership managed by" instead of a pay button. |
 
 On the **Local members fees** table an admin may only record a payment for a member they manage: chapter and organisation finance admins for their whole scope, unit admins only for members in their own units. **Mark as paid** is a finance-admin action and is not offered to unit admins at all.
@@ -198,7 +200,7 @@ An early renewal is stacked the same way. When a member pays while their members
 
 ## Flexible amount memberships
 
-A membership product can be set to **Flexible amount** instead of **Fixed levels** (choose it under **Pricing model** when you create the product or in **Edit product**; switching archives the existing levels, and members keep their validity). It holds one level where each member chooses how much to pay: a **Minimum amount** (required, a whole number above zero), an optional **Maximum amount**, a **Prefilled amount** and up to eight **Quick-pick amounts**, each inside the minimum and maximum. The level can be offered one-off, recurring or both. Whole amounts only.
+Use this when membership is a donation and each member chooses the amount. A membership product can be set to **Flexible amount** instead of **Fixed levels** (choose it under **Pricing model** when you create the product or in **Edit product**; switching archives the existing levels, and members keep their validity). It holds one level where each member chooses how much to pay: a **Minimum amount** (required, a whole number above zero), an optional **Maximum amount**, a **Prefilled amount** and up to eight **Quick-pick amounts**, each inside the minimum and maximum. The level can be offered one-off, recurring or both. Whole amounts only.
 
 - Anyone paying at or above the minimum gets the membership. There are no per-member levels: the level is the only one offered, and assigning another level is refused.
 - Nothing is prorated or netted against earlier payments: the period is charged in full at the amount chosen. The minimum and maximum are enforced by the server.
@@ -221,11 +223,15 @@ With **Donations count towards membership** on, a gift to any donation campaign 
 
 <img src="/images/platform/fees/fee-payments.png" alt="Fee payments queue with Organisation and Local toggles, a chapter filter, status filters and columns for ID, date, value, payer, chapter, method and status" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
 
-The **Organisation** / **Local** toggle appears only with **Local Center Fees Enabled** on. On the **Organisation** view, organisation-wide finance administrators also get a **Local center** pill (where the batch was recorded), a **Covers** pill (batches that pay for a member of a chapter, unit or group, matched through the members rather than through where it was recorded) and a **Status** pill (**pending** or **approved**). Everyone who can open the screen gets a **Payment method** pill with **All**, **Card (online)**, **Bank transfer** and **Marked as paid**, and a count of the payments found. Each row shows the ID, total, status, date, payer, the chapter it was **Recorded in**, **Covers** chips (the chapters paid for and, for each member, the one unit they were registered in on the payment date; the **Covers** filter still matches any unit or group), the method and the actions.
+The **Organisation** / **Local** toggle appears only with **Local Center Fees Enabled** on. On the **Organisation** view, organisation-wide finance administrators also get a **Local center** pill (where the batch was recorded), a **Covers** pill (batches that pay for a member of a chapter, unit or group, matched through the members rather than through where it was recorded) and a **Status** pill (**pending**, **approved** or **Canceled**). Everyone who can open the screen gets a **Payment method** pill with **All**, **Card (online)**, **Bank transfer** and **Marked as paid**, and a count of the payments found. Each row shows the ID, total, status, date, payer, the chapter it was **Recorded in**, **Covers** chips (the chapters paid for and, for each member, the one unit they were registered in on the payment date; the **Covers** filter still matches any unit or group), the method and the actions.
 
 What arrives approved is decided by how the batch was written, not by how the member paid. A card batch arrives approved, and only Stripe fulfilment ever writes one. A **Mark as paid** batch, method **check**, arrives approved too. What arrives pending is the batch written by **Pay** on **Finance** → **Local members fees**, stamped as a bank transfer (`iban`), for organisation and chapter fees alike.
 
-Approving marks every payment in the batch successful, saves them, and only then recalculates each affected member's valid fee date, the chapter date for a chapter fee product and the organisation date otherwise. Until then the periods show as paid-but-pending on the fee tables and no validity date moves. **Approve** is shown only to Admin (Organization). A chapter administrator with Admin (Chapter) sees **Cancel** instead, which deletes the batch and every payment row in it.
+Approving marks every payment in the batch successful, saves them, and only then recalculates each affected member's valid fee date, the chapter date for a chapter fee product and the organisation date otherwise. Until then the periods show as paid-but-pending on the fee tables and no validity date moves. **Approve** is shown only to Admin (Organization).
+
+### Canceling a recorded fee payment
+
+**Cancel** is offered on a pending batch to Admin (Chapter), for their own chapter, and to Admin (Organization). The batch is not deleted: it stays on **Fee payments** with the status **Canceled**, its payments are marked canceled and stop counting, and the fee dates of the members in it are recalculated. To find canceled batches, set the **Status** pill to **Canceled**. A batch that is already approved or canceled can no longer be approved or canceled; correct its payments one by one instead, see [Correcting or deleting a membership payment](/platform/fees/record-payment#correcting-or-deleting-a-membership-payment).
 
 ---
 
@@ -256,14 +262,14 @@ Renewal reminders run automatically once a day; there is no "send reminder" butt
 With **Fee Payment Mandatory** on, a member whose valid fee date has passed is redirected to the payment page and cannot use the rest of the platform until they pay. Organisation HR and finance administrators are never gated, and neither are fee-exempt user types. With **Company Fee Payment Mandatory** on, a member who belongs to a company is gated on the company's fee instead of their own.
 
 <Info>
-  Making fees mandatory degrades the experience for every unpaid member. Pair it with **Days Until Deactivation** rather than **Auto-deactivate on Fee Expiry** alone, so members get a grace window before their account is deactivated.
+  Making fees mandatory degrades the experience for every unpaid member. If you also turn on **Auto-deactivate on Fee Expiry**, set **Days Until Deactivation** high enough that members have time to pay before their account is deactivated.
 </Info>
 
 ---
 
 ## Refunds
 
-Open the payment on **Finance** → **Payments** and use the row menu. A card payment offers **Refund**: Orgo refunds exactly that payment row through Stripe, so refunding a membership charge does not claw back the registration fee booked alongside it. A payment with no Stripe charge behind it (recorded by hand or imported) offers **Mark as refunded** instead: nothing is sent back through Orgo, it only records that you returned the money yourself. A payment that belongs to an invoice is refunded from the invoice, see [Cancelling and correcting invoices](/platform/fees/cancelling-invoices). Either way the member's valid fee date is recalculated from what remains (including a donation that had earned membership), and any event attendance paid by that payment is cancelled. Refunds are always the full row amount; there is no partial-amount field. Chapter payments need Financial (Chapter) for that chapter; organisation payments need Financial (Organization).
+Open the payment on **Finance** → **Payments** and use the row menu. A card payment offers **Refund**: Orgo refunds exactly that payment row through Stripe, so refunding a membership charge does not claw back the registration fee booked alongside it. A payment with no Stripe charge behind it (recorded by hand or imported) offers **Mark as refunded** instead: nothing is sent back through Orgo, it only records that you returned the money yourself. If a payment without a Stripe charge has an invoice, mark the invoice as refunded instead, see [Cancelling and correcting invoices](/platform/fees/cancelling-invoices). Either way the member's valid fee date is recalculated from what remains (including a donation that had earned membership). Refunding a member's only membership payment therefore ends the membership, and the registration fee applies again on their next payment. The refund also cancels any event attendance paid by that payment. Refunds are always the full row amount; there is no partial-amount field. Chapter payments need Financial (Chapter) for that chapter; organisation payments need Financial (Organization).
 
 ---
 
@@ -274,8 +280,20 @@ Open the payment on **Finance** → **Payments** and use the row menu. A card pa
     Validity is the end of the paid period, not the payment date, so a payment recorded against last year's period will not clear this year. Also check the batch was approved on **Finance** → **Fee payments**; pending batches do not count.
   </Accordion>
 
-  <Accordion title="A member cannot pay yet">
-    Payment opens when the fee expires or the advance-payment window opens, one month before expiry for multi-month fees and seven days for monthly ones unless you changed it under **Eligibility Rules**.
+  <Accordion title="A member shows as both Paid and Unpaid">
+    Usually the organisation has two membership fee products. The member's status and valid fee date follow only the product selected as **Membership Fee Product**, so a payment on another fee product shows as paid in the payments list while the member stays unpaid. Compare the product on the payment with **Settings** → **Modules** → **Payments & Fees** → **Membership fees** → **Membership Fee Product**. Then record the period on the right product from the member's **Fee** tab, and delete or refund the payment on the wrong one. A chapter fee is separate as well: a member can have paid the organisation fee and still owe the local one.
+  </Accordion>
+
+  <Accordion title="A member cannot pay yet, or wants to pay ahead">
+    Payment opens when the fee expires or the advance-payment window opens, one month before expiry for multi-month fees and seven days for monthly ones. To let members pay further ahead, raise **Advance Payment Window (Months)** (fees of two months or more) or **Advance Payment Window (Days)** (monthly fees) under **Settings** → **Modules** → **Payments & Fees** → **Membership fees** → **Eligibility Rules**. Changing it needs an Orgo administrator.
+  </Accordion>
+
+  <Accordion title="Can I send members a direct link to their fee page?">
+    Yes. Send everyone the same address, `https://your-orgo-address/me?tab=fees`, with your own Orgo address in front. Each member who opens it lands on the **Fee** tab of their own profile, after signing in if needed. The link opens the page and does not select a level or start a payment.
+  </Accordion>
+
+  <Accordion title="Can members use a voucher or discount code on the membership fee?">
+    No. Voucher codes work only on event tickets. To give someone a lower fee, add a level with the reduced price, switch on **Admins only** so members cannot pick it themselves, and assign it to the member. See [Products](/platform/fees/products).
   </Accordion>
 
   <Accordion title="I cannot change a member's fee level">
@@ -307,7 +325,7 @@ Open the payment on **Finance** → **Payments** and use the row menu. A card pa
   </Accordion>
 
   <Accordion title="A pending batch has no Approve button">
-    **Approve** is shown only to Admin (Organization), and only while the batch is still pending. A chapter administrator with Admin (Chapter) sees **Cancel** instead, which deletes the batch rather than approving it. A finance-only administrator, Financial (Chapter) or Financial (Organization) without an admin permission, sees the queue and the batch details but neither button, so the batch stays pending and the members it covers stay unpaid.
+    **Approve** is shown only to Admin (Organization), and only while the batch is still pending. A chapter administrator with Admin (Chapter) sees only **Cancel**, which keeps the batch on record as **Canceled**. A finance-only administrator, Financial (Chapter) or Financial (Organization) without an admin permission, sees the queue and the batch details but neither button, so the batch stays pending and the members it covers stay unpaid.
   </Accordion>
 
   <Accordion title="How do I list only the fee payments in the payments list?">

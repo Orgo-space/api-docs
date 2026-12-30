@@ -13,7 +13,7 @@ Working with permissions day to day. For what each domain and scope actually con
 
 ## Where a member's permissions come from
 
-A member's effective permissions are the union of three sources, recalculated whenever a role or a checkbox changes. Only active roles count: a role with an end date in the past contributes nothing.
+A member's effective permissions are the union of three sources, recalculated whenever a role or a checkbox changes. Only active roles count: a role with an end date contributes nothing, even when the date is in the future.
 
 | Source | Set where | Best for |
 |---|---|---|
@@ -91,52 +91,40 @@ These are enforced on save, not just hidden in the interface.
 | Rule | What it means |
 |---|---|
 | Nobody edits their own permissions | On your own profile every checkbox and the Orgo administrator switch are disabled, and the tab says so: "You cannot modify your own permissions. Another administrator must change your permission level for security reasons." A save attempted another way is rejected, and an Orgo administrator who tries to drop their own flag through the API is refused and keeps it. Another administrator has to make the change. |
-| You cannot grant above your own level | You only see checkboxes at or below your own level, and only within your own scope. A chapter administrator does not see organization-scope checkboxes at all. |
+| You can grant only what you hold | A checkbox is active only if you hold that permission, or hold one that includes it. The others are greyed out. Checkboxes at a wider scope than yours are not shown: a chapter administrator does not see organization-scope checkboxes at all. |
 | Organization-scope changes need `ADMIN_TENANT` | Adding or removing any `_TENANT` permission is rejected unless you hold `ADMIN_TENANT`. This applies to removals as well as grants. |
 | Only an Orgo administrator can create another one | The **Orgo administrator** switch is only rendered for members who already hold it. |
 | Local admins can be locked out entirely | Turn off **Allow Local Admins to Modify User Permissions** (**Settings → Users & Profiles → Configuration**, under Privacy & Visibility) and permission changes, status changes and chapter role changes are restricted to `HR_TENANT` and `ADMIN_TENANT`. Local administrators can still manage roles on units below chapter level. The setting is on by default. |
 
-### Worked example: what at or below your own level means
+### Worked example: what you can hand out
 
-Your own level is a rank, and the rank comes from the permission's family first and
-its scope second. Families, highest first:
+You can hand out a permission if you hold it, or if one you hold includes it under
+[the automatic inclusions](/platform/permissions). One domain does not outrank another.
+An organization-scope permission also covers the same domain at parent chapter and
+chapter scope.
 
-| Rank | Family |
+| You hold | You can hand out |
 |---|---|
-| 1 | Admin |
-| 2 | HR |
-| 3 | Financial |
-| 4 | HR Assistant |
-| 5 | Events and Communication, level with each other |
+| `ADMIN_TENANT` | Every permission checkbox |
+| `HR_TENANT` | HR and HR Assistant, for a chapter or a parent chapter |
+| `FINANCIAL_TENANT` | Financial and HR Assistant, for a chapter or a parent chapter |
+| `EVENT_TENANT` | Event Manager, for a chapter or a parent chapter |
+| `COMMUNICATION_TENANT` | Communication Manager, for a chapter or a parent chapter |
+| `ADMIN_PARENT_LOCAL` | Every parent chapter and chapter permission |
+| `ADMIN_LOCAL` | Every chapter permission |
+| `HR_LOCAL` | HR and HR Assistant, for the chapter |
 
-Within a family, organisation beats parent chapter beats chapter. Across families it
-does not: the whole Admin family sits above the whole HR family, and so on down.
-Separately, you can never grant at a wider scope than your own, whatever your rank.
+So the organisation's secretary general holding `HR_TENANT` cannot tick **Admin** for a
+chapter on anyone's Permissions pane, and cannot hand out Communication or Events
+either. You still need to be able to open that member's Permissions pane, which takes HR
+or higher over their chapter.
 
-Two things fall out of that, and both surprise people:
-
-- **Being organisation-wide does not put you above every chapter permission.** The
-  organisation's secretary general holding `HR_TENANT` ranks below `ADMIN_LOCAL`,
-  so they cannot tick **Chapter administrator** on anyone's Permissions pane: the
-  checkbox is simply not rendered for them. Nor can the treasurer holding
-  `FINANCIAL_TENANT` tick `HR_LOCAL`. The communications lead holding
-  `COMMUNICATION_TENANT` ranks at the very bottom and can hand out nothing except
-  Events and Communication permissions.
-- **A chapter-scope person cannot reach out of their scope at all**, whatever their
-  rank. A chapter president holding `ADMIN_LOCAL` can grant every chapter permission
-  up to and including `ADMIN_LOCAL`, and nothing at parent chapter or organisation
-  scope, because scope is checked before rank.
-
-The **Orgo administrator** flag skips the whole comparison, which is why appointing
-chapter administrators usually lands back with an Orgo administrator.
+The **Orgo administrator** switch skips the comparison.
 
 <Note>
-Assigning a **role** is not gated this way. Any role, including one carrying
-`ADMIN_LOCAL`, can be assigned by anyone holding `HR_LOCAL` on that member's chapter.
-So attaching a permission to a role and letting chapter secretaries hand that role out
-delegates the permission far more widely than ticking the same box directly ever would.
-Review the Permissions column on **Settings → Users & Profiles → Roles & User types**
-and decide deliberately which permissions are allowed to travel by role.
+Assigning a **role** follows the same rule. A role that carries a permission you could
+not grant yourself is refused with "This role carries ... which you cannot grant", so a
+chapter HR manager cannot hand out a role carrying `ADMIN_LOCAL`.
 </Note>
 
 ---
@@ -219,23 +207,23 @@ Run the member filter whenever someone leaves. Ending a member's role removes th
     Open **Edit profile** → **Roles** and press **End role** on the role. Its permissions stop when it ends; the locked checkbox in the **Permissions** pane cannot be unticked. A permission ticked directly stays until you untick it.
   </Accordion>
   <Accordion title="A permission checkbox is not in the list">
-    Either the module it belongs to is off (Financial needs Fees, Event Manager needs Events), or the scope is unavailable (chapter permissions need Local Centers, parent chapter permissions need Enable Parent Centers), or it is above your own level.
+    Either the module it belongs to is off (Financial needs Fees, Event Manager needs Events), or the scope is unavailable (chapter permissions need Local Centers, parent chapter permissions need Enable Parent Centers), or it sits at a wider scope than your own permissions. A checkbox that is shown but greyed out is one you do not hold yourself.
   </Accordion>
   <Accordion title="A chapter manager sees the wrong chapter's data">
     Check their chapter on the profile, and check the **Multi chapter access** rows in **Edit profile** → **Roles** → **Add role**, and the **Roles** card on their profile. A regional permission covers an anchor chapter and every chapter beneath it at any depth, so with a three-layer structure it can reach further than the layer you had in mind. Work the anchor out from their own chapter using [What a parent-scope permission reaches](/platform/groups/local-groups#what-a-parent-scope-permission-reaches).
   </Accordion>
 
-  <Accordion title="A checkbox is missing even though I clearly outrank the person">
-    Ranking is by permission family, not by reach. `HR_TENANT` outranks `HR_LOCAL`
-    but not `ADMIN_LOCAL`, because Admin sits above HR in the family order.
-    `FINANCIAL_TENANT` does not reach `HR_LOCAL`. `COMMUNICATION_TENANT` reaches
-    almost nothing.
+  <Accordion title="A checkbox is greyed out even though I clearly outrank the person">
+    You can hand out only what you hold, or what a permission you hold includes.
+    `HR_TENANT` includes `HR_LOCAL` but not `ADMIN_LOCAL`. `FINANCIAL_TENANT` does not
+    include `HR_LOCAL`. `COMMUNICATION_TENANT` includes Communication only.
+
 
     This is the intended rule, not a bug, and it is enforced on save as well as in
     the interface, so working around it by other means fails too. Worked through in
-    [What at or below your own level means](#worked-example-what-at-or-below-your-own-level-means).
+    [What you can hand out](#worked-example-what-you-can-hand-out).
     If you need someone to be able to appoint chapter administrators, either give them
-    the **Orgo administrator** flag or make the appointment yourself.
+    `ADMIN_TENANT` or make the appointment yourself.
   </Accordion>
 
   <Accordion title="Starting impersonation on a Settings page shows the login screen">
@@ -250,18 +238,6 @@ Run the member filter whenever someone leaves. Ending a member's role removes th
     application layout, so it is not drawn on the login page, which is what makes this
     look worse than it is. Start impersonation from an ordinary page and this does not
     arise.
-  </Accordion>
-
-  <Accordion title="The roles list opens for someone Settings refuses">
-    The roles list has two addresses. Reached through **Settings → Users & Profiles →
-    Roles & User types** it checks the **Orgo administrator** flag, like every other
-    Settings screen. Reached directly at `/role` it checks the `ADMIN_TENANT`
-    permission instead, so a permission-only admin who is sent that link lands on the
-    same screen Settings had refused them, and can edit roles there.
-
-    Treat it as one address having a looser gate than intended, not as a supported way
-    to delegate role editing. If someone needs to manage roles, give them the Orgo
-    administrator flag knowingly, or make the change yourself.
   </Accordion>
 
   <Accordion title="Being refused looks like being signed out">
