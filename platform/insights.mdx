@@ -129,7 +129,7 @@ instead.
   </Step>
   <Step title="Orgo validates it">
     Unknown record types, fields, and operators are rejected. A query may use at
-    most 6 joins, 20 filters, 20 columns, and 5 aggregate filters, and the page
+    most 6 joins, 20 filters, 30 columns, and 5 aggregate filters, and the page
     size is clamped to 500 rows. Queries that would inflate totals by combining
     several one-to-many relations are refused with an explanation rather than
     returning a wrong number.
@@ -179,26 +179,45 @@ Tabs appear only if you hold the role configured for them. Defaults:
 
 | Tab | Default role | Shows |
 |---|---|---|
-| **Platform** | Organization admins | Active and inactive members, new members and members lost, contacts, emails sent, newsletter and notification subscription splits, discussions, comments, reactions, events, disk usage, revenue totals, paying and non-paying members |
+| **Financial** | Organization finance managers | Revenue, annual revenue, payments by outcome, subscriptions, paying members, and [projected income](#projected-income) by month. Needs online payments or membership fees active |
+| **Fundraising** | Organization finance managers | Amount raised, donors, recurring gifts, donor retention, campaigns, top donors, comparison by fiscal year, and [fundraising reports](#fundraising-reports). Appears under the same conditions as **Financial** |
+| **Membership** | Organization HR managers | Active and inactive members, members today by status, member type and fee type, members who joined and left by month, fees paid by year |
 | **Communication** | Organization admins | How members use Orgo and how posts and newsletters perform. See [Communication analytics](/platform/communication-analytics) |
-| **Members** | Organization HR managers | Members by status, by user type, by gender, average age, signups and exits over time, fees paid by year |
-| **Geography** | Any signed-in member | Members by town, county or state, country, and local center |
-| **Leaderboards** | Any signed-in member | Top members by posts, reactions, events, referrals, and badge points, over 7 days, 30 days, or all time |
-| **Finance** | Organization finance managers | Total, recurring, and donation revenue, and payment counts over a period. Needs online payments active |
-| **DB Query** | Organization finance managers | Saved database queries |
+| **Geography** | Organization HR managers | Members by town, county or state, country, and local center |
+| **Leaderboards** | Organization HR managers | Top members by posts, reactions, events, referrals, and badge points, over 7 days, 30 days, or all time |
+| **DB Query** | Organization finance managers, and anyone a saved query is shared with | Saved database queries |
 
-The Platform tab is also open to chapter admins and regional admins when
-local centers are in use, scoped to their own local center and its descendants,
-never organisation-wide. Membership and geography tabs accept a local center
-filter and check the local equivalent of the tab role against it. Organizations
+The tabs hold organisation-wide figures, so each needs its role for the whole
+organisation: a role held only for a chapter does not open them. The **Platform** tab no
+longer exists for ordinary organisations; its figures are at the top of **Financial**,
+**Membership** and **Communication**. Organizations
 that are alliances see a different set of tabs (Organizations, Platform,
 Geography, Revenue) covering their member organizations.
 
 Period selectors offer 7 days, 30 days, 90 days, 12 months, and a custom range.
 
+### Projected income
+
+On the **Financial** tab, projected income shows what is due each month from
+memberships, local center dues and donations: **Paid**, **Committed** (automatic card
+charges and bank transfers waiting for approval) and **Not paid yet**, with the overdue
+part. Pick a month to see the people due in it, and use **Export CSV** to download them.
+The list of names needs the Financial (Organization) permission.
+
+### Fundraising reports
+
+On the **Fundraising** tab, **Reports** lists giving by donor, campaign, month or chapter,
+or every gift, with filters for period, donor group, campaign, chapter, gift type and
+amounts. Ready-made reports include **First-time donors** and **Gave last year, not this
+year**. You can save a report and share it with other finance administrators, export it
+with **Export CSV**, or keep the people in it with **Save as list**, for example to email
+them. A saved list does not change when later gifts come in.
+
+### How fresh the figures are
+
 Daily totals are aggregated overnight, at 04:00 UTC for the previous day, and the
 page says so. Today's figures are computed live and added on top. Responses are
-cached on the server for five minutes, and the Platform tab also keeps its figures
+cached on the server for five minutes, and some figures are also kept
 in your browser for up to a day. **Reset cache** next to the page title clears both
 and reloads, which is the fix when a number looks stale after a bulk import or a
 large payment run.
@@ -232,23 +251,22 @@ is recorded in the activity log with the query name and who ran it.
     access level**, which ships as any signed-in member.
 
     Worked example: an organisation raises **Minimum access level** to
-    organization HR managers so that ordinary members stop seeing the numbers. That works, but
-    it also takes away the Geography and Leaderboards tabs, which default to any
-    signed-in member and were the two tabs the organisation actually wanted
-    everyone to have. The minimum is a gate on the whole page, evaluated before
-    any per-tab role.
+    organization HR managers. A finance manager without HR rights then loses the
+    Financial tab as well, because the minimum is a gate on the whole page, checked
+    together with every per-tab role.
 
-    If you get in and the page is empty, the minimum passed and none of the tab
-    roles did.
+    You are also sent to the dashboard when the minimum passes and none of the tab
+    roles does. That is what an ordinary member sees by default: every tab needs an
+    organisation-wide HR, finance or admin role.
   </Accordion>
 
-  <Accordion title="I am a finance manager but there is no Finance tab">
-    Finance needs the role and online payments switched on. The tab checks both,
-    so an organisation that collects fees by bank transfer only never sees it,
-    whoever is looking. Revenue totals still show on the Platform tab.
+  <Accordion title="I am a finance manager but there is no Financial tab">
+    **Financial** needs the role for the whole organisation, and either online payments or
+    membership fees switched on. With both modules off nobody sees the tab, whoever is
+    looking, and the same goes for **Fundraising**.
 
     **DB Query** is the other tab keyed to the finance role, and it does not
-    check the payments setting, so seeing Database Queries but no Finance is the
+    check the payments setting, so seeing Database Queries but no Financial tab is the
     normal shape of that combination rather than a fault.
   </Accordion>
 
@@ -267,16 +285,13 @@ is recorded in the activity log with the query name and who ran it.
   </Accordion>
 
   <Accordion title="I shared a saved query and my colleague cannot find it">
-    Sharing works, the way in does not. Adding somebody under **Extra access**
-    lets them run that query, and once at least one query is shared with them a
-    **queries** entry appears in their sidebar. That entry points at the
-    Database Queries tab of Analytics, and the tab itself renders only for
-    the finance role, so they land on Analytics without it.
+    Once a query is shared with them under **Extra access**, they find it in **Analytics**,
+    on the **DB Query** tab, which then opens for them without the finance role. They see
+    only the queries shared with them. If the tab is missing, check the analytics
+    **Minimum access level**: it applies to them too.
 
-    Send them the query's own address instead, the one in your browser bar when
-    you have the query open. That page has no role gate of its own and checks the
-    share, so it opens for them and records the run in the activity log under
-    their name.
+    You can also send them the query's own address, the one in your browser bar when
+    you have the query open.
 
     The related setting is the analytics `hasQuery` flag: turning it off removes
     the sidebar entry for everyone but leaves the tab in place for finance

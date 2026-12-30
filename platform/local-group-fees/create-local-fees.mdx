@@ -46,8 +46,8 @@ A chapter (local center) can charge its own membership fee on top of the organis
   <Step title="Select Product and Default price, then Save">
     **Product** lists only products belonging to this chapter. **Default price** lists that product's non-archived levels with their amount and the organisation currency symbol. A level's own menu on the product page also offers **Set as default level**.
   </Step>
-  <Step title="Connect the chapter's Stripe account (optional)">
-    Without one, chapter fee charges fall back to the organisation's Stripe account. See [Stripe Integration](/platform/fees/stripe-integration).
+  <Step title="Connect the chapter's Stripe account ">
+    Without one, members can pay the chapter fee by card only when **Fixed Starting Date for Fees** is on, and the money goes to the organisation's Stripe account. With it off, the card payment is refused. See [Stripe Integration](/platform/fees/stripe-integration).
   </Step>
 </Steps>
 
@@ -75,7 +75,7 @@ A member's profile **Fee** tab shows a summary card, then two cards side by side
 
 The two are charged separately, never in one checkout:
 
-- The chapter fee charge is routed to the chapter's own Stripe account when it has one, otherwise to the organisation account.
+- The chapter fee charge is routed to the chapter's own Stripe account when it has one. Without one it goes to the organisation account only when **Fixed Starting Date for Fees** is on; otherwise the card payment is refused.
 - The amount is charged in the chapter's currency when the chapter has its own currency override, otherwise in the organisation currency.
 - The one-time registration fee is organisation-level only. It is never added to a chapter fee.
 - The local fee card offers one-off payment only. Recurring subscriptions are not available for chapter fees.
@@ -108,7 +108,7 @@ Cash and bank transfers collected by the chapter are recorded in the [Member fee
 | Mark a chapter fee period as paid | Financial (Chapter) on the member's chapter, and **Allow Mark as Paid** must be on |
 | Record a chapter fee payment batch | Financial (Chapter) on the chapter, or an active unit-admin role in it |
 | Approve a pending batch | Admin (Organization) |
-| Cancel a pending batch, which deletes it | Admin (Chapter), and the server keeps it to that admin's own chapter |
+| Cancel a pending batch, which keeps it on record as **Canceled** | Admin (Chapter), and the server keeps it to that admin's own chapter |
 
 ---
 
@@ -124,7 +124,7 @@ Cash and bank transfers collected by the chapter are recorded in the [Member fee
   </Accordion>
 
   <Accordion title="Chapter fee money is landing in the organisation account">
-    That chapter has not connected its own Stripe account. Charges fall back to the organisation account by design until it does.
+    That chapter has not connected its own Stripe account and **Fixed Starting Date for Fees** is on. Charges fall back to the organisation account by design until it does.
   </Accordion>
 
   <Accordion title="The chapter's IBAN is not on any invoice">

@@ -20,7 +20,7 @@ Every type below has the same parts.
 - **Fields.** What you can map. **Field** is the name the wizard shows in its destination list; **Column** is the canonical name Orgo uses internally and in the example file. Your own spreadsheet headers do not have to match either one: you point each column at a field yourself while mapping.
 - **Required.** What the mapping must cover before **Start import** unlocks. Every group has to be satisfied, and inside a group any one alternative is enough.
 - **Already exists.** How Orgo decides a row describes a record it already has. **A match is skipped, not updated.** Only [Modify Users](#modify-users) and [Modify Contacts](#modify-contacts) change records that are already there, and so do [Users](#users) and [Contacts](#contacts) when you set **Members that already exist** to **Update the mapped fields** on the mapping screen. Re-uploading a corrected sheet through any other type changes nothing for the rows that match.
-- **Custom fields.** Whether this type can write to custom fields. Only the four people types can (and Forms writes to the questions of its form); for every other type the field list below is the whole vocabulary, and a column that is not on it can only be skipped.
+- **Custom fields.** Whether this type can write to custom fields. Only the four people types and Companies can (and Forms writes to the questions of its form); for every other type the field list below is the whole vocabulary, and a column that is not on it can only be skipped.
 - **Example file.** The **Example CSV** link on that type's card: a file carrying the canonical headers for every column of the type, with a few demonstration rows. The same file is served by `GET /imports/template/{type}` for anyone working through the API.
 
 ---
@@ -40,7 +40,7 @@ Every type below has the same parts.
 | [Units](#units) | Units and groups | No | No |
 | [Roles](#roles) | Roles | No | No |
 | [User Roles](#user-roles) | Role assignments | No | No |
-| [Companies](#companies) | Companies | No | No |
+| [Companies](#companies) | Companies | No | Yes, company fields |
 | [Company Members](#company-members) | Company memberships | No | No |
 | [List members](#list-members) | List memberships, plus a contact when nobody matches | No | No |
 | [Events](#events) | Events | No | No |
@@ -56,6 +56,17 @@ Order matters when you run several types: each one can name records the earlier 
 
 ---
 
+## Newsletter subscribed: accepted values
+
+The `is_newsletter_subscribed` column reads three spellings of yes: `true`, `1` and `yes`, in any capitalisation. Anything else you write in the cell means no, including `y`, `x`, `da`, `oui` or `subscribed`. An empty cell changes nothing.
+
+- **Users** and **Contacts** set the choice for new people. A person already in Orgo who has a yes or a no on record keeps it, even with **Update the mapped fields** on.
+- **Modify Users** and **Modify Contacts** overwrite the stored choice, so an explicit no unsubscribes the person. To change subscriptions for people already in Orgo, use these.
+
+Write yes only for people who agreed to receive your newsletter.
+
+---
+
 ## Users
 
 Creates member accounts.
@@ -65,7 +76,7 @@ Creates member accounts.
 | Email | `email` | Email address. Also how Orgo tells whether the person is already a member. |
 | First name | `first_name` | Given name. |
 | Last name | `last_name` | Family name. |
-| Phone number | `phone_number` | Phone number. Write it with the country code (`+40 721 000 111`): a number without one is read as a Romanian number, whichever country your organisation is in. A number that is not valid is left empty, with a warning. |
+| Phone number | `phone_number` | Phone number. A number without a country code is read as a number of your organisation's country, so write the code (`+40 721 000 111`) for anyone abroad. A number that is not valid is left empty, with a warning. |
 | Birth date | `birth_date` | Date of birth. |
 | Gender | `gender` | Use `f`, `m` or `n`. Only the first character of the cell is kept. |
 | Address | `address` | Street address. |
@@ -87,7 +98,7 @@ Creates member accounts.
 | Date created | `date_created` | The date the record should say the person was created. |
 | Date joined | `date_joined` | The date they joined. |
 | Date joined as full member | `date_joined_full_member` | The date they became a full member. |
-| Newsletter subscribed | `is_newsletter_subscribed` | Yes or no. Left blank, the stored value stays as it is. |
+| Newsletter subscribed | `is_newsletter_subscribed` | `true`, `1` or `yes`, in any capitalisation, means subscribed. Any other text means not subscribed. Blank leaves the stored value as it is. See [Newsletter subscribed: accepted values](#newsletter-subscribed-accepted-values). |
 | Tags | `tags` | Comma separated tag names. A tag that does not exist yet is created. |
 | Fee price tier name | `fee_tenant_product_price` | The membership fee tier that sets their fee, by name. |
 | Fee price legacy ID | `fee_tenant_product_price_legacy_id` | The same tier by legacy id. Wins if you map both. A tier it cannot find is left empty, with a warning. |
@@ -135,7 +146,7 @@ Creates contacts: people you hold details for who do not have a member account.
 | Status | `status` | Contact status, matched by name against your profile status list. |
 | Chapter | `local_center` | Their chapter, by name. |
 | Chapter legacy ID | `local_center_legacy_id` | Their chapter, by legacy id. |
-| Newsletter subscribed | `is_newsletter_subscribed` | Yes or no. Left blank, the stored value stays as it is. |
+| Newsletter subscribed | `is_newsletter_subscribed` | `true`, `1` or `yes`, in any capitalisation, means subscribed. Any other text means not subscribed. See [accepted values](#newsletter-subscribed-accepted-values). |
 | Tags | `tags` | Comma separated tag names. |
 | Legacy ID | `user_legacy_id` | The member this contact is the same person as, by the id that member had in the old system. If the email turns out to belong to a member, this legacy id is stamped onto that member instead of a contact being created. |
 
@@ -175,7 +186,7 @@ Updates members who are already in Orgo. One of the two types that change existi
 | Member ID | `member_id` | Membership card number. |
 | Full member | `is_full_member` | Yes or no. |
 | Status | `status` | Member status, as on the Users type. |
-| Newsletter subscribed | `is_newsletter_subscribed` | Yes or no. An explicit no unsubscribes. |
+| Newsletter subscribed | `is_newsletter_subscribed` | `true`, `1` or `yes`, in any capitalisation, means subscribed. Any other text means not subscribed. Overwrites the stored choice; blank leaves it. |
 | Date joined | `date_joined` | The date they joined. |
 | Date joined as full member | `date_joined_full_member` | The date they became a full member. |
 | Chapter | `local_center` | Their chapter, by name. |
@@ -228,7 +239,7 @@ Updates contacts who are already in Orgo. The second of the two types that chang
 | Twitter | `twitter` | Twitter profile link. |
 | Instagram | `instagram` | Instagram profile link. |
 | Status | `status` | Contact status. |
-| Newsletter subscribed | `is_newsletter_subscribed` | Yes or no. |
+| Newsletter subscribed | `is_newsletter_subscribed` | `true`, `1` or `yes`, in any capitalisation, means subscribed. Any other text means not subscribed. Overwrites the stored choice; blank leaves it. |
 | Tags | `tags` | Comma separated tag names, added to the contact. |
 | Chapter | `local_center` | Their chapter, by name. |
 | Chapter legacy ID | `local_center_legacy_id` | Their chapter, by legacy id. Wins if you map both chapter columns. |
@@ -477,7 +488,7 @@ Creates company records.
 | Company | Name | `name` | Trading name. |
 | Company | Legal name | `legal_name` | Registered legal name. |
 | Company | Description | `description` | Description text. |
-| Company | Status | `status` | Company status. |
+| Company | Status | `status` | `ACTIVE`, `PENDING` or `INACTIVE`. Anything else imports as active. |
 | Company | Registration number | `registration_number` | Company registration number. |
 | Company | VAT number | `vat_number` | VAT or tax identifier. |
 | Company | Country | `country` | Country, matched by two-letter code, three-letter code or name. |
@@ -487,14 +498,19 @@ Creates company records.
 | Contact | Contact email | `contact_email` | Contact email address. |
 | Contact | Website | `website` | Company website. |
 | Contact | Address | `address` | Company address. |
-| Membership | Membership valid until | `valid_fee_date` | The date the company's membership fee is paid up to. |
+| Contact | Town | `town` | Town, matched by name in the row's country, or in your organisation's country when the row has none. A postal code Orgo knows settles the town. One it cannot find is left empty, with a warning. |
+| Contact | Postal code | `postal_code` | Postcode or ZIP. |
+| Contact | Contact phone | `contact_phone` | Phone number. Without a country code it is read in the row's country, or your organisation's. A number that is not valid is left empty, with a warning. |
+| Company | Featured video link | `featured_video_url` | Full link starting with `https://`. Anything else is left empty, with a warning. |
+| Company | Featured audio link | `featured_audio_url` | Full link starting with `https://`. Anything else is left empty, with a warning. |
+| Membership | Membership valid until | `valid_fee_date` | The date the company's membership fee is paid up to. Kept only for active companies. |
 | Membership | Fee price tier | `fee_tenant_product_price_id` | The fee price tier, looked up by legacy id first and then by Orgo's own id. |
 
 **Required:** `name`.
 
 **Already exists:** the company legacy id when you map one, otherwise the name, compared without regard to case.
 
-**Custom fields:** no.
+**Custom fields:** yes, your organisation's **company** fields. An answer the company form would refuse, such as text in a number field, fails the row in the check. See [Custom fields in an import](/platform/customization/import/custom-fields).
 
 **Example file:** `import_companies.csv`, from the **Example CSV** link on the **Companies** card.
 
@@ -522,6 +538,8 @@ Links members to the companies they belong to.
 | Member | `user_legacy_id`, or `email` |
 
 **Already exists:** the company and the member together, among memberships that have not ended. Somebody already in the company is skipped. An imported membership is the person's primary one, and a person has only one: a row for someone who is already the primary member of another company, in Orgo or earlier in the same file, is skipped with the note to add them as an associate from the company page.
+
+The company's paid-through date is copied to the member, so members of a company whose fee is paid count as covered. Rolling the import back restores the member's earlier date.
 
 **Custom fields:** no.
 

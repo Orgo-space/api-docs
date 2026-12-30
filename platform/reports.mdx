@@ -79,7 +79,8 @@ updates as you work.
   <Step title="Tick the columns">
     Each starting point offers its own list of fields, and each ticked field becomes a
     column. **Select all** and **Deselect all** act on one group at a time. The small
-    information icon beside a field explains what it holds.
+    information icon beside a field explains what it holds. Leave **Show as** on **Value**
+    for an ordinary list, or choose **Count** or **Sum** for [totals](#totals-and-grouping).
   </Step>
   <Step title="Add columns from related records">
     Alongside the record's own fields you can reach one step outwards, into a record
@@ -126,7 +127,7 @@ to know what a field is stored as.
 
 | Field | Operators |
 |---|---|
-| Text | **contains**, **equals** |
+| Text | **contains**, **equals**, **is empty**, **is not empty** |
 | Number and amount | **equals**, **greater than**, **less than**, **at least**, **at most** |
 | Date | **on**, **after**, **before** |
 | Yes or no | **is**, with **Yes** or **No** |
@@ -139,9 +140,28 @@ bracketing of one group of conditions against another, and no way to say "member
 in Berlin or Munich" in a single report. Run that as two reports, or filter on
 something the two have in common.
 
-A report has one sort, chosen in the table. There are no totals or grouping:
-subtotalling and charting are things to do in your spreadsheet once the file has
-downloaded.
+A report has one sort, chosen in the table.
+
+### Totals and grouping
+
+To get totals instead of a list, use the **Show as** choice beside each ticked column:
+**Value**, **Count** or **Count unique**, and for numbers and amounts also **Sum** or
+**Average**. As soon as one column is counted, summed or averaged, every column left on
+**Value** becomes a group, and the report shows one row per group.
+
+| To get | Report on | Columns |
+|---|---|---|
+| Members in each chapter | **Members** | the chapter's name as **Value**, the member ID as **Count** |
+| Amount collected per product | **Payments** | the product's name as **Value**, the amount as **Sum** |
+| Different people per event | **Event Attendees** | the event's name as **Value**, the user ID as **Count unique** |
+
+**Count unique** counts each person once inside a group. Do not add those numbers up
+across rows: somebody who came to two events is counted in both.
+
+Some columns, such as tags, city and your custom fields, cannot be grouped or counted.
+Orgo then warns "This column cannot be grouped. Untick it, or show every column as a
+value." There is no grand total row under the table and no chart: add those in your
+spreadsheet.
 
 ---
 
@@ -149,22 +169,25 @@ downloaded.
 
 Seven starting points, each with its own fields and its own related records.
 
-| Report is about | Fields on the record | Related records you can add columns from |
-|---|---|---|
-| **Members** | 21 | Local Center, Type, Town Current, Fee Tenant Product Price, Voting Representative Of |
-| **Contacts** | 12 | Local Center, Voting Representative Of |
-| **Payments** | 18 | Product, Subscription Profile, Contact, User, Price, Manual Fee Payment, Accepted By, Identity, Invoice, Company |
-| **Event Attendees** | 7 | Event, User, External, Product Payment, Product Price, Invoice |
-| **Votes** | 5 | Owner, Event |
-| **Companies** | 12 | Town, Country, Fee Tenant Product Price, Voting Representative, Voting Representative Contact |
-| **Member Roles** | 4 | Role, User, Unit |
+| Report is about | Related records you can add columns from |
+|---|---|
+| **Members** | Local Center, Type, Town Current, Fee Tenant Product Price, Voting Representative Of |
+| **Contacts** | Local Center, Voting Representative Of |
+| **Payments** | Product, Subscription Profile, Contact, User, Price, Manual Fee Payment, Accepted By, Identity, Invoice, Company |
+| **Event Attendees** | Event, User, External, Product Payment, Product Price, Invoice |
+| **Votes** | Owner, Event |
+| **Companies** | Town, Country, Fee Tenant Product Price, Voting Representative, Voting Representative Contact |
+| **Member Roles** | Role, User, Unit |
 
 A few columns are worth knowing about:
 
 - **Tags** on members and contacts puts the person's tag names, sorted, in one cell, and can be used as a filter.
 - **Address** is available on members and on companies, and a company also brings its **Town** and **Country** as related records.
 - **Is Voting Representative** and **Voting Representative Of** (members and contacts), and **Has Voting Representative** (companies), show who represents a company in votes.
-- **Personal ID Number Encrypted** (members and contacts) holds the personal identification number. Despite the name it is shown readable in the preview and in the file, and every preview or export that contains such values is written to the [activity log](/platform/logs), with the report name and who ran it.
+- **Address details, occupation and employer** of members and contacts have their own columns: postal code, address lines, city, state and country.
+- **Custom fields**: every profile custom field is a column on members and contacts, shown with its option labels. You cannot filter on them. Encrypted fields, file uploads and questions that exist only on a form are left out.
+- **Payout and refund dates** on payments show the day the Stripe payout arrived and the day the payment was refunded.
+- Personal identification numbers are not available in reports.
 
 Every related record in that table is one the row belongs to: a single product,
 a single chapter, a single event. That is the whole of what a report can reach.
@@ -272,7 +295,7 @@ report you depend on as shared infrastructure.
 
 | Limit | Value |
 |---|---|
-| Columns in one report | 20 |
+| Columns in one report | 30 |
 | Filters in one report | 20 |
 | Steps out to related records | 1 |
 | Related records joined | 6 |
@@ -299,7 +322,7 @@ is something you fill in yourself, from a fixed set of starting points, and its
 export walks the entire result set instead of one 500-row page.
 
 **Ask Orgo** is the right tool for a question you have not asked before, or one
-that needs grouping, a chart or arithmetic the report builder does not do. It
+that needs a chart or arithmetic beyond counts, sums and averages. It
 involves a language model, which means it can reach further and can also
 misread you. Reports involves no model at all: you choose the columns, so the
 same report gives the same shape of file every time. Use Ask Orgo to explore,
@@ -345,15 +368,15 @@ have their own access levels.
     can follow a longer path.
   </Accordion>
 
-  <Accordion title="Can I add a total row?">
-    Not in the builder. A report produces rows and columns, with one sort you
-    choose in the table; subtotals, pivots and charts are spreadsheet work once the
-    file is open. The one thing worth deciding in Orgo is the filtering, because
-    that is what keeps the file to a size you can work with.
+  <Accordion title="Can I get totals, counts or a total row?">
+    Totals per group, yes: set **Show as** to **Count**, **Count unique**, **Sum** or
+    **Average** on a column, see [Totals and grouping](#totals-and-grouping). A grand total
+    row under the list, no. For one overall figure, tick a single column and count or sum
+    it, and the report returns one row.
   </Accordion>
 
   <Accordion title="Can I write a filter that means one thing or another?">
-    No. Filters are always combined with **and**, and there is no grouping. A
+    No. Filters are always combined with **and**, and conditions cannot be bracketed. A
     report asking for members in Berlin or Munich has to be two reports.
 
     Often there is a single condition that means the same thing: a chapter, a
@@ -396,7 +419,7 @@ have their own access levels.
   </Accordion>
 
   <Accordion title="Can I schedule a report, or have it emailed every month?">
-    Not yet. A report runs when somebody presses **Download**. The email you get
+    No. A report runs when somebody presses **Download**. The email you get
     is the delivery of that run, not a subscription.
   </Accordion>
 </AccordionGroup>

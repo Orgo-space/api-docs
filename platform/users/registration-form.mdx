@@ -19,7 +19,7 @@ Self-registration is one of four ways somebody gets an account. To create one yo
 
 ## Where it lives
 
-**Settings** → **Modules** → **Users & Profiles** → **Registration Form**. Requires organization admin permission.
+**Settings** → **Modules** → **Users & Profiles** → **Registration Form**. Only an **Orgo administrator** can open it: see [Permissions](/platform/permissions).
 
 The entry appears only when **Enable Registration Form** is on (**Settings** → **Modules** → **Users & Profiles** → **Configuration** → Registration & Membership). While it is off, self-registration is refused with "Registration is not possible." and the Register link disappears from the login page. [Invitation](/platform/users/invitations) links are the exception: a valid one opens the form as normal, so you can close the door to the public and still admit the people you invite.
 
@@ -86,7 +86,7 @@ Two exclusions: file-upload custom fields cannot be used on a registration form,
 
 | Setting | What it does |
 |---|---|
-| **Company registration form** | Adds a Company Details block (company name, legal name, registration number, VAT number, address, website, town) and creates a company alongside the member account |
+| **Company registration form** | User type forms only (`/join/<slug>`). Adds a Company Details block and creates a company alongside the member account. See [below](#let-companies-sign-themselves-up). On the general form it has no effect |
 | **Title** | Heading above the form. Leave empty for the default |
 | **Text displayed above the form** | Intro text |
 | **Text displayed below the form** | Text between the last field and the submit button |
@@ -94,7 +94,17 @@ Two exclusions: file-upload custom fields cannot be used on a registration form,
 
 <img src="/images/platform/users/registration-form-user-type.png" alt="Registration form builder for a single user type, with the Active switch and the Copy URL and Iframe buttons in the header, and the Title, intro texts and Default Membership Fee Price selector in Form Settings" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
 
-Consent checkboxes are added automatically and are required when the matching link is filled in on your [organisation profile](/platform/organisation/organisation-info): GDPR policy, terms of service, and internal rules.
+### Let companies sign themselves up
+
+Turn on **Company registration form** in the settings of a user type form, and share that form's `/join/<slug>` link. The **Companies** module must be on (**Settings** → **Modules** → **Companies**), otherwise only the member account is created.
+
+The applicant fills in the usual fields plus a **Company Details** block: company name, legal name, registration number, VAT number, address, website and town. Orgo then creates their member account and a company with status **Pending**, one place, and the applicant as **Primary Contact**. The company becomes **Active** when its first membership fee is paid, or when an organization admin sets it. See [Companies](/platform/users/companies).
+
+### Consent checkboxes
+
+To ask for permission to send news and to call, fill in **Optional checkbox: consent to news and calls** in the settings of the general form. It then appears on the general form and on every user type form. The text you write appears next to a checkbox that is never required. Ticking it subscribes the person to the newsletter and saves the date and your text on their profile. Leave the text empty to hide the checkbox.
+
+The legal consent checkboxes are added automatically and are required when the matching link is filled in on your [organisation profile](/platform/organisation/organisation-info): GDPR policy, terms of service, and internal rules.
 
 ---
 
@@ -124,13 +134,13 @@ Set the slug on the user type itself (**Roles & User types** → edit the type �
 
 <Steps>
   <Step title="Spam checks">
-    A hidden field must stay empty and the form must take at least three seconds to fill in. Failing either returns "Invalid submission detected".
+    Automatic checks for bots run on submit. A submission that fails them is refused with "Invalid submission detected".
   </Step>
   <Step title="Account created, email unverified">
     No password is asked for. Orgo generates one and requires the member to set their own at first login. A six digit code is emailed, valid for five minutes.
   </Step>
   <Step title="Status resolved on verification">
-    In this order: eligible for the [waitlist](/platform/users/waitlist) becomes **Waiting list** with a queue position; a [referral program](/platform/users/referral) requiring referrals becomes **Awaiting referral** with a personal referral link; **Manual Approval** on becomes **Unapproved**; otherwise **Active**.
+    In this order: eligible for the [waitlist](/platform/users/waitlist) becomes **Waiting list** with a queue position; a [referral program](/platform/users/referral) requiring referrals becomes **Awaiting referrals** with a personal referral link; **Manual Approval** or [Access only after acceptance](/platform/users/adhesion#open-the-account-only-after-the-application-is-accepted) on becomes **New request**; otherwise **Active**.
   </Step>
   <Step title="Notifications go out">
     Organization admins and the member's chapter admins are emailed about the new registration. At Active, the welcome email goes out unless the **Welcome** email is switched off on the [Emails](/platform/emails/system-emails) page.
@@ -151,7 +161,7 @@ Found under **Settings** → **Modules** → **Users & Profiles** → **Configur
 | Setting | Effect |
 |---|---|
 | **Enable Registration Form** | Off blocks all self-registration and hides the Register link. [Invitation](/platform/users/invitations) links still open the form |
-| **Manual Approval** | New members land in Unapproved after verifying their email, and wait for an admin |
+| **Manual Approval** | New members land in **New request** after verifying their email, and wait for an admin |
 | **Default User Type After Registration** | Stamps this user type on every account created through a registration route, and overrides any type chosen on the form or implied by a `/join` slug. See the troubleshooting entry below before setting it |
 | **Notify Admins of New Registrations** | Listed here, but the admin notification currently goes out for every new registration regardless of this switch |
 | **Default Status for Admin-Created Users** | Applies to members an admin creates, not to self-registration |
@@ -178,7 +188,11 @@ The registration form has no age gate. Birthday is collected as data only. The m
   </Accordion>
 
   <Accordion title="Someone says their email already exists">
-    That email already has an account in this organization. The form offers a **Sign in here** link unless that account is inactive, suspended, excluded, or deleted. Emails are per organization, so one address can belong to several.
+    That email already has an account in this organization, and two members of one organization cannot share an address. The form offers a **Sign in here** link unless that account is inactive, suspended, excluded, or deleted. Emails are per organization, so one address can belong to several.
+  </Accordion>
+
+  <Accordion title="Someone sees 'Use your organisation email address, not a temporary one.'">
+    Self-registration refuses addresses from throwaway mailbox services. The person has to use a permanent address. If they have no other, an administrator can still add them with [Add member](/platform/users/adding-members).
   </Accordion>
 
   <Accordion title="I changed the form but existing members are unaffected">

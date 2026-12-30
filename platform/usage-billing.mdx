@@ -26,7 +26,7 @@ This is what your organization pays **Orgo**: five meters showing what you consu
 | **Settings → Organization → Usage & Billing** | `/tenant/usage` | Orgo administrators |
 | Subscription, cards and billing address | `/billing` | The route opens for organization finance managers, but the page only draws for organization admins |
 
-**Usage & Billing** is the everyday screen, and its sidebar entry only appears for Orgo administrators. It needs the **Orgo administrator** flag on your account, not only an admin permission: an organization admin without the flag has neither the sidebar entry nor the page. See [Permissions](/platform/permissions). The subscription screen has no sidebar entry at all: you reach it from the warning link in the top bar when something needs attention (payment details missing, trial ending, trial expired, subscription cancelled, payment failed). That link is also admin-only.
+**Usage & Billing** is the everyday screen, and its sidebar entry only appears for Orgo administrators. It needs the **Orgo administrator** flag on your account, not only an admin permission: an organization admin without the flag has neither the sidebar entry nor the page. See [Permissions](/platform/permissions). The subscription screen has no sidebar entry at all: you open it at `/billing`. When something needs attention (payment details missing, trial ending, trial expired, subscription cancelled, payment failed), the warning in the top bar links Orgo administrators to **Usage & Billing**.
 
 <Warning>
   The `/billing` route admits organization finance managers, but the page itself draws nothing unless you are an organization admin. A finance-only user opens the page and sees nothing at all.
@@ -42,9 +42,11 @@ This is what your organization pays **Orgo**: five meters showing what you consu
 |---|---|
 | **Users** | Active members aged 18 or over, plus active members with no date of birth on file |
 | **Storage** | Total size of all files uploaded in your organization, in GB |
-| **Emails** (last 30 days) | Newsletter emails plus notification and system emails sent in the last 30 days |
+| **Emails** | Newsletter emails plus notification and system emails sent in the current monthly period |
 | **Contacts** | Contacts, plus every member who is not an active adult: inactive accounts and members under 18 |
-| **API Requests** (last 30 days) | Requests made with your API tokens in the last 30 days |
+| **API Requests** | Requests made with your API tokens in the current monthly period |
+
+Emails and API requests restart every month on your renewal day, also on a yearly plan. Without a subscription paid by card, they restart on the 1st. The dates of the current period are shown on the meter.
 
 Two of these are worth reading twice.
 
@@ -73,7 +75,7 @@ On top of all that, the whole page caches for 5 minutes, so a change you make no
 Below the meters is your billing history with Orgo, read straight from the payment provider.
 
 - **Upcoming invoice**: the amount you will next be charged and the date of the attempt. It is a preview, so it has no number and no PDF yet.
-- **Past invoices**: date, amount, status, and a **download** link to the PDF. Up to the 100 most recent are listed. Drafts and voided invoices are left out, but a finalized zero-amount invoice, such as the one that opens a trial, is shown because it is a real event in your history.
+- **Past invoices**: date, amount, status, a **download** link to the PDF, and a **Receipt** link once it is paid. An unpaid invoice has a **Pay now** link. Up to the 100 most recent are listed. Drafts and voided invoices are left out, but a finalized zero-amount invoice, such as the one that opens a trial, is shown because it is a real event in your history.
 
 | Status shown | Meaning |
 |---|---|
@@ -101,7 +103,7 @@ If there is no subscription yet, or it has already ended rather than being sched
 
 ## The subscription screen
 
-`/billing` is the larger screen behind the top-bar warning. It shows your plan next to current consumption (users, storage, emails), the monthly total, and any coupon line. Prices are billed in USD, or in RON when your billing country is Romania.
+`/billing` shows your plan next to current consumption (users, storage, emails), the monthly total, and any coupon line. Prices are billed in USD, or in RON when your billing country is Romania.
 
 | State | What you see |
 |---|---|
@@ -148,7 +150,7 @@ Saving a card and a billing address is also what starts a subscription: as soon 
 
 ### Paying a failed invoice
 
-A failed payment opens a dialog on this screen with a **Pay now** button, which charges the primary card for the most recent invoice. If your bank asks for 3D Secure, the confirmation appears in place and the page refreshes once the payment succeeds. Once the invoice clears, the top-bar warning disappears on the next page load without waiting for Stripe.
+A failed payment opens a dialog on this screen with a **Pay now** button, which charges the primary card for the most recent invoice. If your bank asks for 3D Secure, the confirmation appears in place and the page refreshes once the payment succeeds. You also see a bar at the top of the app: **Retry payment** charges your card again, and **Update card** opens Usage & Billing. Update card is shown to Orgo administrators only. Once the invoice clears, the bar disappears on the next page load without waiting for Stripe.
 
 ---
 
@@ -186,7 +188,7 @@ If your organization is on a paid plan with no Stripe subscription, and is not o
     The subscription page only shows its content to organization admins. The finance permission is enough to open the address but not to see anything on it.
   </Accordion>
   <Accordion title="Everyone is being redirected to a billing notice">
-    The organization is on a paid plan with no active subscription. An admin needs to open the subscription screen from the top-bar link, add a card and a billing address, and activate.
+    The organization is on a paid plan with no active subscription. An organization admin needs to open the subscription screen at `/billing`, add a card and a billing address, and activate.
   </Accordion>
   <Accordion title="A failed-payment dialog keeps appearing">
     The most recent invoice is unpaid. Use **Pay now** in the dialog, or add a card, which retries the open invoice with it.

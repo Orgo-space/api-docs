@@ -32,6 +32,8 @@ Adhesion is Orgo's membership application module. An applicant fills a form you 
 | **Flexible review steps** | Only matters with Review steps on. Lets admins set any review step in any order, without a validated ID or written conclusions. Useful when interviews and checks happen outside Orgo. | Off |
 | **Require identity verification** | Requires an ID document upload, and blocks the "form validated" step until that document is validated. | On |
 | **Allow signing in the app** | Lets the applicant draw their signature on screen. Turn it off where a handwritten signature is required: the applicant then downloads the form, signs it on paper and uploads the scan. | On |
+| **Access only after acceptance** | Shown when Mandatory Adhesion is on and one of these is true: Review steps is off, Flexible review steps is on, or Require identity verification is off. Applicants cannot sign in until their application is accepted. See [below](#open-the-account-only-after-the-application-is-accepted). | Off |
+| **Blank declaration link** | Shown when Access only after acceptance is on. Applicants see a button that opens this form after they confirm their email address. | None |
 | **Default User Type After Approval** | The [user type](/platform/users/user-types) assigned when an application is approved. | None |
 | **Admin Email Address** | Extra address notified when an applicant sends an application. The local HR team is always notified as well. | None |
 | **Draft Change Reasons** | The pick list an admin chooses from when sending an application back. Entries are separated by a pipe character, not by commas. | None |
@@ -41,6 +43,17 @@ Adhesion is Orgo's membership application module. An applicant fills a form you 
 
 If a member also owes a mandatory membership fee, the adhesion comes first: they are sent to the application, and payment is enforced once it succeeds.
 </Warning>
+
+### Open the account only after the application is accepted
+
+Turn on **Access only after acceptance** to keep applicants out of the platform until your team accepts them. It needs **Enable Adhesion Module** and **Mandatory Adhesion**. If the switch is not there, turn off **Require identity verification**, turn off **Review steps**, or turn on **Flexible review steps**: an applicant who cannot sign in cannot upload an ID document.
+
+- The person signs up and confirms their email address. That sends their application to your team; they do not press Send themselves.
+- Their account waits as **New request** and they cannot sign in.
+- Setting the application to **Adhesion success** makes the account **Active** and emails them. There is no separate **Approve** button for them in the member directory.
+- An application cannot go back to **Initiated** while the applicant cannot sign in, because they could not send it again.
+- Someone who joins through an invitation waits too.
+- On their first visit, new members are offered the personal identification number and address fields, if your profile form has them. They can skip them.
 
 ---
 
@@ -120,10 +133,10 @@ Gates on each move (the first two do not apply under Flexible review steps):
 
 Every status change asks for confirmation and is written to the application log.
 
-Approving flags the member as a full member, assigns the **Default User Type After Approval** (creating the underlying role assignment if the member did not have it), and stamps the date they became a full member. If their user type actually changed as a result, they get the approval email.
+Approving flags the member as a full member, assigns the **Default User Type After Approval** (creating the underlying role assignment if the member did not have it), and stamps the date they became a full member. If their user type changed as a result, or the approval opened their account, they get the approval email.
 
 <Note>
-  Approval does not change the member's account status. A member whose account is Inactive or Unapproved stays that way after approval; change the [status](/platform/users/statuses) separately.
+  Approval does not change the member's account status, so a member who is Inactive or a New request stays that way: change the [status](/platform/users/statuses) separately. The exception is [Access only after acceptance](#open-the-account-only-after-the-application-is-accepted), where approval turns a New request into Active.
 </Note>
 
 ### Conclusions and the audit log
@@ -167,7 +180,7 @@ Five emails belong to this flow. They are listed under **Adhesion** at **Setting
 | `adhesion_draft` | Applicant | Application sent back to Initiated, with the selected reasons |
 | `adhesion_validated_member` | Applicant | Application moved to Adhesion form validated |
 | `adhesion_rejected` | Applicant | Application rejected |
-| `adhesion_success` | Applicant | Application approved and their user type changed |
+| `adhesion_success` | Applicant | Application approved, and their user type changed or their account was opened by it |
 
 ---
 
@@ -187,7 +200,7 @@ Five emails belong to this flow. They are listed under **Adhesion** at **Setting
   </Accordion>
 
   <Accordion title="The applicant says they never got the approval email">
-    It only goes out when approval actually changes their user type, so nothing is sent if they already held the type set in **Default User Type After Approval**. Also check that the email is switched on under **Adhesion** on the **Emails** page.
+    It only goes out when approval changes their user type or opens their account (with **Access only after acceptance**), so nothing is sent if they were already active and held the type set in **Default User Type After Approval**. Also check that the email is switched on under **Adhesion** on the **Emails** page.
   </Accordion>
 
   <Accordion title="An application needs to be redone from scratch">
@@ -207,4 +220,4 @@ Five emails belong to this flow. They are listed under **Adhesion** at **Setting
 - [User Types](/platform/users/user-types) - what gets assigned on approval
 - [Custom Fields](/platform/users/custom-fields) - adding your own questions to the form
 - [Registration Form](/platform/users/registration-form) - what people fill in before the application
-- [User Statuses](/platform/users/statuses) - the account status, which approval does not change
+- [User Statuses](/platform/users/statuses) - the account status, and when approval changes it

@@ -80,8 +80,8 @@ attendee reports stay wrong.
 
 An invoice is not required to record a membership fee. On the member's profile,
 open the **Fee** tab and use **Mark as paid**. Orgo asks which period you are
-recording, shows the period end it works out from your fee configuration, and
-records the payment against that period using the price that was valid at the
+recording, shows the period end it works out from your fee configuration and
+what earlier payments already cover, and records the payment against that period using the price that was valid at the
 period start, not today's price.
 
 <Note>
@@ -121,7 +121,8 @@ else. It is the batch written by **Pay** on the
 [Member fees table](/platform/local-group-fees/member-fees), stamped as a bank
 transfer (`iban`) and left pending, for organisation and chapter fees alike.
 **Approve** there is shown only to Admin (Organization); a chapter administrator with
-Admin (Chapter) sees **Cancel**, which deletes the batch instead. Members never
+Admin (Chapter) sees only **Cancel**, which keeps the batch on record as **Canceled** and
+stops its payments from counting. Members never
 submit a fee payment for approval: a member paying their own fee by bank transfer
 raises an unpaid invoice, which is settled with **Mark as paid** on the invoice.
 
@@ -142,10 +143,6 @@ For everything that is not membership, open the member (or contact), go to the
     product, or a ticket product of an event that is still a draft, is refused.
   </Step>
   <Step title="Check the payment type">
-    **Payment type** (fee, donation, event ticket, shop or admin) follows the
-    product you picked and is greyed out. Only for a custom item do you choose it.
-  </Step>
-  <Step title="Check the payment type">
     **Payment type** says what the money was for. With an existing product the
     field is greyed out and shows the type Orgo will use, taken from the product.
     With a custom item you choose it yourself: **Fee**, **Donation**,
@@ -159,9 +156,6 @@ For everything that is not membership, open the member (or contact), go to the
   <Step title="Set the payment date">
     Defaults to today. Set it to the day the money actually arrived so reporting
     lines up with your bank statement. Press **Record payment** to save.
-  </Step>
-  <Step title="Confirm">
-    Select **Record payment** at the bottom of the window.
   </Step>
 </Steps>
 
@@ -179,7 +173,9 @@ like an online one: when it reaches the minimum of the Flexible amount level, th
 member's validity date moves at once. With the switch off, a recorded donation
 never changes membership. See [Donations](/platform/fees/donations).
 
-Recorded this way by mistake? Open the payment's row menu and choose **Mark as
+Recorded this way by mistake? For a membership payment, see
+[Correcting or deleting a membership payment](#correcting-or-deleting-a-membership-payment).
+For any other payment, open the payment's row menu and choose **Mark as
 refunded**. Nothing is sent anywhere, it only corrects the record, and for a
 donation it also takes back any membership the gift earned. A payment that has an
 invoice is marked as refunded from the invoice instead.
@@ -235,7 +231,36 @@ payment type is a filter only: the lists do not show it as a column.
 
 ## Getting it wrong
 
-If you mark the wrong invoice as paid, do not delete it. See
+### Correcting or deleting a membership payment
+
+Open **Finance** → **Payments**, or the **Payments** tab on the member's profile, and use
+the menu on the payment's row.
+
+- **Edit payment** changes the **Period start** and **Period end** of a paid membership
+  payment. For a payment made outside Stripe that has no invoice, it also changes the
+  **Amount**.
+- **Delete payment** permanently removes a membership payment made outside Stripe
+  (marked as paid, imported or recorded by hand) that has no invoice. Use it for a period
+  recorded twice or on the wrong member.
+
+The member's fee date is recalculated either way, and the change is written to the
+activity log. Nothing changes in Stripe: moving the period of a card payment does not
+move the next automatic charge.
+
+| The payment | What you can do |
+|---|---|
+| Marked as paid, imported or recorded by hand, no invoice | Edit the period and amount, or delete it |
+| Paid by card through Stripe | Edit the period, or **Refund** it. It cannot be deleted |
+| Has an invoice | Edit the period. Correct the rest [from the invoice](/platform/fees/cancelling-invoices) |
+| In a batch waiting for approval | Approve or [cancel the batch](/platform/fees/fees#canceling-a-recorded-fee-payment) first |
+
+A registration fee has no period to edit, and a lifetime membership has no end date. You
+need Financial (Organization). Financial (Chapter) is enough for the chapter's own fee,
+but not for the organisation fee.
+
+### The wrong invoice was marked as paid
+
+Do not delete it. See
 [cancelling and correcting invoices](/platform/fees/cancelling-invoices):
 the trail of what happened is worth more than a tidy list.
 

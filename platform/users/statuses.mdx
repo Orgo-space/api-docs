@@ -34,7 +34,7 @@ Three statuses always exist. The rest are switched on per organisation (see
 |---|---|---|---|
 | `ACTIVE` | Active | Yes | The normal state. The only status that permits a login. |
 | `INACTIVE` | Inactive | No | Lapsed, on a break, or closed their own account. Non-punitive, and reversible. |
-| `UNAPPROVED` | New request | No | Registered and confirmed their email, waiting for an admin to approve them. Only offered when **Manual Approval** is on. |
+| `UNAPPROVED` | New request | No | Registered and confirmed their email, waiting for an admin to approve them, or for their [application](/platform/users/adhesion#open-the-account-only-after-the-application-is-accepted) to be accepted. Only offered in the dropdown when **Manual Approval** is on. |
 | `WAITING_LIST` | Waiting list | No | Parked. Used by the registration waitlist and for under-age child registrations. |
 | `SUSPENDED` | Suspended | No | Blocked by an administrator. On by default. |
 | `EXCLUDED` | Excluded | No | Removed from the organisation. Same effect as Suspended, different wording for your records. |
@@ -98,8 +98,9 @@ account** and **Reactivate account**. See
 Self-registration creates the account as **Unconfirmed email**; once the member
 clicks the verification code or link it becomes, in this order, **Waiting list**
 if the [registration waitlist](/platform/users/waitlist) is on and they chose a
-local center, else **Awaiting referral** if the referral programme requires
-referrals, else **New request** (`UNAPPROVED`) if **Manual Approval** is on,
+local center, else **Awaiting referrals** if the referral programme requires
+referrals, else **New request** (`UNAPPROVED`) if **Manual Approval** or
+[Access only after acceptance](/platform/users/adhesion#open-the-account-only-after-the-application-is-accepted) is on,
 else **Active**. Accounts created
 by an administrator use **Default Status for Admin-Created Users** instead,
 which offers Active, Inactive, Unapproved, Waiting list, Suspended and Excluded.
@@ -124,6 +125,15 @@ showing the count awaiting approval. Each row has two inline actions,
 **Approve** (sets Active) and **Add to waiting list** (parks them on Waiting
 list), both needing the same permission as any other status change. The member's
 own profile header offers the same two buttons beside the status chip.
+
+**Add to waiting list** changes the status and nothing else. It does not put the
+person in a chapter's [registration waitlist](/platform/users/waitlist): they get
+no position and no email. They stay visible under the **Waiting list** status,
+where **Approve** lets them in.
+
+When **Access only after acceptance** is on, someone with an open application has
+no **Approve** button: [accepting their application](/platform/users/adhesion#open-the-account-only-after-the-application-is-accepted)
+opens the account.
 
 <Tip>
 If you want an application process with a form, documents and a review record
@@ -244,8 +254,9 @@ ordering) and they do not apply to members. See
       **Settings** → **Modules** → **All Modules** → **Extra User Statuses**. Suspended is on
       out of the box, the rest are not.
     - **New request** appears only while **Manual Approval** is on.
-    - Awaiting referral and Deleted are never offered: the referral programme
-      and the Delete account action set them.
+    - **Awaiting referrals** appears only when your referral programme requires
+      referrals to join. Use it to send someone back to collecting referrals.
+    - Deleted is never offered: the Delete account action sets it.
     - Unconfirmed email appears only while the member is already in it. Once you
       move them to something else you cannot put them back; resend the
       verification instead.

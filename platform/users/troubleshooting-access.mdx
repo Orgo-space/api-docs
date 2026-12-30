@@ -54,7 +54,7 @@ and resetting passwords at random.
 
 When a member enters their email on the shared login page, Orgo looks up which
 workspaces that address belongs to. That lookup only returns accounts whose
-status is Active, Unconfirmed email, New request, Inactive or Awaiting referral.
+status is Active, Unconfirmed email, New request, Inactive or Awaiting referrals.
 
 A member whose account is **Suspended, Excluded, on the waiting list or deleted**
 is therefore not shown their organisation at all. They report "it says my
@@ -76,7 +76,7 @@ member login, and they carry no password. See
 |---|---|---|
 | Password | Any status, but the status is checked **before** the password | "The email or password you entered is incorrect" therefore means the password really is wrong; a blocked account gets a status message instead, whatever they typed |
 | One-time code by email | Any status except Deleted; the status check runs when the code is verified | A silent "if this email exists, a code has been sent" with no email arriving means the address is not registered in that workspace |
-| Google, Microsoft, Apple | Only Active, New request and Awaiting referral | An **Inactive** member is told there is no organisation for this email, and never sees the reactivation prompt they would get with a password |
+| Google, Microsoft, Apple | Only Active, New request and Awaiting referrals | An **Inactive** member is told there is no organisation for this email, and never sees the reactivation prompt they would get with a password |
 
 <Warning>
 An Inactive member who only ever uses Google sign-in will keep hitting a dead
@@ -88,8 +88,9 @@ reactivation prompt, or at least reports the real status.
 A refused social sign-in always finishes on `app.orgo.space`, never on your own
 address. A member on your custom domain or inside your branded app who picks
 Google and is turned away will report being thrown onto a different website; that
-is the refusal, not a separate fault. The `auth_error` value in the address bar
-there names the real reason, and it is one of the reasons in the table above.
+is the refusal, not a separate fault. A red message on that login page names the
+reason for about ten seconds, then disappears. Ask the member for a screenshot of
+it, or check their status: it is one of the reasons in the table above.
 </Note>
 
 Which method the login screen offers first is a setting: **Default to Password
@@ -103,10 +104,10 @@ always switch to the other one.
 | Status | What they see |
 |---|---|
 | **Unconfirmed email** | "Account not confirmed", with a resend button and a countdown of up to 5 minutes before a new confirmation email can be sent |
-| **New request** (Unapproved) | An account-not-approved message. A chapter HR manager has to approve them from the member directory. |
+| **New request** (Unapproved) | An account-not-approved message. A chapter HR manager has to approve them from the member directory or, with [Access only after acceptance](/platform/users/adhesion#open-the-account-only-after-the-application-is-accepted) on, accept their application. |
 | **Inactive** | The reactivation prompt, if **Allow Account Reactivation** is on. Accepting it moves them to New request and emails your admins for approval. If the setting is off, they are told to contact support. |
 | **Suspended** and everything else | "Your account is suspended/inactive, please contact support" |
-| **Awaiting referral** | They are sent back to the registration flow to finish collecting the referrals your organisation requires |
+| **Awaiting referrals** | They are sent back to the registration flow to finish collecting the referrals your organisation requires |
 
 ---
 
@@ -114,13 +115,13 @@ always switch to the other one.
 
 **Self-service reset.** The member uses the forgot-password link, receives a
 code, and sets a new password. It only works for accounts on Active, Inactive,
-Awaiting referral or Unconfirmed email. A suspended or excluded account is
+Awaiting referrals or Unconfirmed email. A suspended or excluded account is
 refused.
 
 <Note>
 Completing a password reset also moves the account's status: an Unconfirmed or
 Inactive member who resets their password becomes **Active**, or **New request**
-if Manual Approval is on, or **Awaiting referral** if the referral programme
+if Manual Approval is on, or **Awaiting referrals** if the referral programme
 requires referrals. This is the fastest way to unstick a member who never
 confirmed their email address.
 </Note>
@@ -159,7 +160,23 @@ A member who has requested several codes is usually typing an older one. Have
 them use the most recent email, or wait out the lockout rather than requesting
 again.
 
-If no code ever arrives, look at the top of the member's profile. A red
+### The login code never arrives
+
+The login screen does not say when an address is unknown: it only says that a
+code was sent *if* the address has an account. Check these in order:
+
+1. **The address has an account in this organisation.** Search the directory for
+   the member by name, with **Status** cleared, and compare the address on their
+   profile with the one they typed. A different or misspelled address gets no code.
+2. **The spam or junk folder**, and any filter their employer runs.
+3. **They waited long enough to ask again**: 20 seconds between requests, at most
+   10 in 5 minutes.
+4. **The address is not blocked.** See the next paragraph.
+
+If they no longer have access to that mailbox, an administrator can [change the
+address](#email-changes).
+
+Look at the top of the member's profile. A red
 **Emails not delivered** tag means the address bounced or marked an earlier
 message as spam, and nothing is sent to it until the address is changed or Orgo
 support unblocks it. Hover or tap the tag for the date.
@@ -188,11 +205,28 @@ the address change, and the member is signed out and must sign in with the new
 address.
 
 A member stuck halfway through this still has their old address. If they cannot
-receive mail at the old address at all, an admin with `ADMIN_LOCAL` over their
-local group (or `HR_TENANT`) sees a plain address field on the member's **Email** card
-(**Settings** → **Account and security**, reached for another member with
-`?tab=settings` on their profile address) instead of the two-step flow, and can
-change it directly.
+receive mail at the old address at all, an administrator changes it for them: open
+the member's Settings by adding `?tab=settings` to their profile address, then
+**Account and security** → **Email** → **Change**. The new address works at once,
+without a code, and a notice goes to the old address.
+
+Who can do this:
+
+- **Organization-wide HR managers and admins, and Orgo administrators**, for any member.
+- **Chapter admins**, only for members whose own chapter is the one they administer,
+  and only if that member has fewer rights than they do. A chapter admin cannot
+  change the email of a fellow chapter admin, of an organization-level
+  administrator, or of someone who holds rights in another chapter. Chapter HR
+  managers who are not chapter admins cannot change emails.
+
+### "This email address is already in use"
+
+Two members of one organisation cannot share an address, so the address already
+belongs to another account, possibly one that is inactive or suspended. Find that
+account in the directory with **Status** cleared. If both accounts are the same
+person, [merge them](/platform/users/merging-duplicates) and choose which address
+to keep. If they are two people, for example a couple, each needs their own
+address.
 
 ---
 

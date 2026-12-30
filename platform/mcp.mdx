@@ -1,10 +1,10 @@
 ---
 title: 'Orgo MCP'
-description: 'Connect AI assistants like Claude and ChatGPT to your Orgo data'
+description: 'Connect Claude and other AI assistants to your Orgo data, and choose what they may reach'
 "og:title": 'Orgo MCP | Orgo'
-"og:description": 'Connect AI assistants like Claude and ChatGPT to your Orgo data'
+"og:description": 'Connect Claude and other AI assistants to your Orgo data, and choose what they may reach'
 "twitter:title": 'Orgo MCP | Orgo'
-"twitter:description": 'Connect AI assistants like Claude and ChatGPT to your Orgo data'
+"twitter:description": 'Connect Claude and other AI assistants to your Orgo data, and choose what they may reach'
 ---
 
 Orgo MCP connects AI assistants to your organization's data using the Model Context Protocol (MCP), an open standard that lets tools like Claude securely talk to other apps. Once connected, you ask questions in plain language and the assistant looks up the answers in Orgo for you.
@@ -22,10 +22,10 @@ Most people use Orgo MCP for data analysis and light administrative actions:
 - **Take light actions**: draft a newsletter, create an event, add a contact note. Review what the assistant proposes before it is saved.
 - **Build and move your public website**: write pages and news, organize menus, apply a template, or bring an existing site across from WordPress or Squarespace. See [Building your website by asking](#building-your-website-by-asking) below.
 
-Under the hood, the assistant has access to the full Orgo REST API (900+ operations across members, events, payments, newsletters, votes, the website builder, and more), so anything the API can do, your assistant can do too.
+Under the hood, the assistant works through the Orgo REST API. How much of it the assistant can use depends on the access you approve when you connect it: see [What the connector may reach](#what-the-connector-may-reach).
 
 <Warning>
-The assistant acts with your permissions: it can only see and change what your own account can. Still, always review the actions it proposes before confirming them.
+The assistant acts as you, inside the areas you approved. Always review the actions it proposes before confirming them.
 </Warning>
 
 ---
@@ -38,11 +38,37 @@ The hosted server is the easiest way to connect: nothing to install, always up t
 https://mcp.orgo.space/mcp
 ```
 
-Add this URL to your AI tool and sign in with the user on your Orgo workspace when prompted. Your organization is the one you sign in with, not the one in the address, since the same address serves every organization. Administrators find it inside Orgo too, under **Website** → **Build by asking**, ready to copy.
+Add this URL to your AI tool and sign in with the user on your Orgo workspace when prompted. This address serves every organization: you pick yours on the sign-in page.
 
-<Note>
-  An older address of the form `https://<your-org>.mcp.orgo.space/mcp` still works and existing connectors using one keep working. There is no longer any reason to prefer it: it reaches the same server and the same sign-in.
-</Note>
+Every organization also has its own address, `https://<your-org>.mcp.orgo.space/mcp`, where `<your-org>` is the name in your Orgo address. It skips the choice of organization and goes straight to yours. Organizations on a custom domain have one too. Orgo administrators can copy theirs inside Orgo, under **Website** → **Connect MCP**, where the website module is on.
+
+### What the connector may reach
+
+You choose what the assistant may reach on the approval screen, under **Choose what it can do as you**. Only an **Orgo administrator** sees these switches (see [Permissions](/platform/permissions)).
+
+| Switch | What it opens |
+|---|---|
+| **Members: people, roles, groups and contacts** | Member and contact records |
+| **Events and tickets** | Events, registrations and tickets |
+| **Payments, fees and invoices** | Financial records |
+| **Newsletters, posts and announcements** | Communication |
+| **Website: pages, news, design, pictures, domain and publishing** | The website builder |
+| **Read only: it can look but never change anything** | Limits everything above to reading. Off unless you turn it on |
+| **Full access, including the website and workspace settings** | Everything your account can do, settings included. Off unless you turn it on, and Orgo asks you to confirm |
+
+Workspace settings, imports and workflows need **Full access**. On the free website package only **Website** and **Full access** are offered.
+
+If you are not an Orgo administrator, the assistant can sign you in but reads only your name, email address and your own profile. The same happens to an existing connection when its owner stops being an Orgo administrator.
+
+### Which AI tools are supported
+
+The switches above are offered to **Claude** (web, desktop and mobile) and to tools that finish the sign-in on your own computer, such as **Claude Code**. Other web assistants, **ChatGPT and Gemini** included, can connect but receive only your name, email address and own profile, so they cannot answer questions about your members, events or payments.
+
+### Change or remove a connector's access
+
+Open your own profile, go to **Settings** → **Account and security** and find **Connected apps**. You can switch off any access you approved, switch it back on, or **Disconnect** the app. A change applies from the assistant's next request.
+
+You cannot add access there that you did not approve when connecting. To give the assistant more, remove the connector in your AI tool, add it again and turn on the extra switches on the approval screen.
 
 ### If you belong to several organizations
 
@@ -52,16 +78,16 @@ To work in a second organization, add the connector a second time under a differ
 
 <Tabs>
   <Tab title="Claude">
-    1. Go to **Settings** → **Connectors** → **Add custom connector** (on claude.ai or in the Claude Desktop app)
+    1. Go to **Customize** → **Connectors** → **Add custom connector** (on claude.ai or in the Claude Desktop app)
     2. Enter the URL `https://mcp.orgo.space/mcp` and click **Add**
-    3. Sign in with your Orgo workspace account when prompted
+    3. Sign in with your Orgo account when prompted, choose what the assistant may reach, and click **Authorize**
   </Tab>
   <Tab title="Claude Code">
     ```bash
     claude mcp add --transport http orgo https://mcp.orgo.space/mcp
     ```
 
-    Then run `/mcp` inside Claude Code to complete the sign-in in your browser.
+    Then run `/mcp` inside Claude Code to complete the sign-in in your browser and choose what it may reach.
   </Tab>
   <Tab title="Cursor">
     Add to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in your project):
@@ -89,7 +115,7 @@ To work in a second organization, add the connector a second time under a differ
     }
     ```
 
-    Sign-in uses standard OAuth with automatic client registration, so no API keys are required.
+    Sign-in uses standard OAuth with automatic client registration, so no API keys are required. If the approval screen shows no access switches, the tool gets your name, email address and own profile only. For full use with such a tool, run the [local server](#local-server-developers) with an API token.
   </Tab>
 </Tabs>
 
@@ -123,7 +149,7 @@ Example configuration using an API token (see [API Access](/platform/api) to cre
 The local server also supports JWT and OAuth token authentication and stdio, HTTP, and SSE transports. Full setup, configuration, and tool reference are in the repository README: [github.com/Orgo-space/orgo-mcp](https://github.com/Orgo-space/orgo-mcp).
 
 <Warning>
-An API token carries the access level of the administrator who created it, so keep it out of shared configurations. If the assistant only needs part of your data, create a restricted token: the scope you grant is exactly what the assistant can reach. See [API Access](/platform/api).
+An API token carries the access of the administrator who created it, so keep it out of shared configurations. If the assistant only needs part of your data, create a restricted token: the scope you grant is exactly what the assistant can reach. See [API Access](/platform/api).
 </Warning>
 
 ---
@@ -132,7 +158,7 @@ An API token carries the access level of the administrator who created it, so ke
 
 | Capability | Details |
 |-----------|---------|
-| API tools | Discover and call any Orgo REST API operation (586 paths, 903 operations) |
+| API tools | Discover Orgo REST API operations and call the ones your approved access covers |
 | Auth helpers | `whoami`, login with OTP verification, token refresh |
 | Website builder | `website_guide`: the authoring and migration workflow, plus the full section vocabulary, read from your own organization |
 | Documentation resources | Resources under the `orgo://` scheme: concepts, recipes, webhooks, and the website guide and schema |
@@ -183,8 +209,18 @@ Redirects matter more than they look. A migration without them throws away every
     The assistant works inside the organization you chose when you signed in, and that choice cannot be changed afterwards. Remove the connector, add it again, and pick the right organization from the list on the sign-in page.
   </Accordion>
 
+  <Accordion title="The granted OAuth scope does not include this resource">
+    The connection carries only your identity (name, email address, own profile), so every request for members, events or other data is refused. Check three things:
+
+    - **You are an Orgo administrator.** Organisation Admin rights alone are not enough.
+    - **Your AI tool is supported.** ChatGPT and Gemini on the web get identity only.
+    - **You approved access when connecting.** Connections made before the access switches existed carry none.
+
+    If the first two are true, remove the connector in your AI tool, add it again, and leave the areas you need switched on when Orgo asks **Choose what it can do as you**. Signing in again without removing it does not add access.
+  </Accordion>
+
   <Accordion title="The assistant says it is not allowed to do something">
-    It has exactly your permissions. Anything your own account cannot see or change in Orgo, the assistant cannot either.
+    The area it tried was not approved, or your connection is **Read only**. Workspace settings, imports and workflows need **Full access**. Check **Connected apps** in your profile settings; if the switch you need is not listed there, remove the connector and add it again.
   </Accordion>
 </AccordionGroup>
 

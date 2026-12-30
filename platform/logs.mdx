@@ -60,7 +60,7 @@ The pills above the table combine, and the result is written into the page URL, 
 The tenant-wide page has no free-text box. Two other places do:
 
 - **A member's profile.** Open the member, then **More** → **Audit Logs** (the **More** menu sits at the end of the profile's tab row). The **Search action, details or author** box shows only that member's entries that contain what you type. It looks in the action name, in the recorded details (the field names and values that changed) and in the author's first and last name. It is not case sensitive and matches part of a word, so `email` finds changes to an email field and `Maria` finds everything Maria did. Field names are stored in camel case (`firstName`, not "first name"), so search for the stored spelling or a fragment of it. It needs at least 2 characters; with fewer the list is not filtered. The list updates a moment after you stop typing.
-- **The API.** `GET /logs?keyword=<text>` applies the same search. It is combined with the filters you already use (`user`, `action`, `entityType`, dates) and can only narrow the result, never widen it, so it cannot return an entry you could not list without it. Like the page, it needs ADMIN_TENANT.
+- **The API.** `GET /logs?keyword=<text>` applies the same search. It is combined with the filters you already use (`user`, `action`, `entityType`, dates) and can only narrow the result, never widen it, so it cannot return an entry you could not list without it. It needs the organization admin permission.
 
 For the member-profile view of the same entries, see [Profile activity](/platform/users/profile-activity).
 
