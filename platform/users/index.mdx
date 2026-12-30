@@ -33,7 +33,8 @@ members at `/users?unit={id}`.
 <img src="/images/platform/users/user-directory.png" alt="Member directory in table view with the filter bar, member rows and the CSV export button" style={{ width: "100%", borderRadius: "8px", border: "1px solid var(--border-color)", marginBottom: "1rem" }} />
 
 Three views share the same filters: **Table**, **Gallery** (photo cards) and
-**Map**, which plots members who have a town on their profile. The switch sits at
+**Map**, which plots members who have a town or a map pin on their profile. A member who
+hid their town in their privacy settings is left off the map for ordinary members. The switch sits at
 the right end of the filter row. The first time someone opens the
 organisation-wide directory on a computer it opens on the map; chapter and group
 lists open on the table. On a phone the first view is the table for
@@ -94,6 +95,10 @@ Columns are permission-gated rather than chosen:
 | Status | Chapter HR permission, and no status filter active (clear the default **Active** filter first) |
 | **Groups**, from the column menu | Chapter HR permission on a chapter list, organization HR permission on the organisation-wide list |
 | One column per [custom field](/platform/users/custom-fields), from the column menu | Organization HR permission, or chapter admin permission on the administrator's own chapter list |
+
+The **Groups** column lists role groups, unit groups and chapters, never ordinary
+groups, so it stays empty for people who are only in ordinary groups. The directory has
+no filter by group, and the member list of an ordinary group has no CSV export.
 
 The column menu itself (**View columns**, the table icon at the right of the filter
 row) needs organization HR permission, or chapter admin permission on your own chapter's list, and it only appears
@@ -349,6 +354,13 @@ Waitlist are absent until those modules are active.
     A chapter secretary who has chapter HR permission but still sees no button is usually
     on the organisation-wide list rather than their chapter's. Pick the chapter
     in the **Chapter** filter first.
+  </Accordion>
+
+  <Accordion title="A new member is missing from the list">
+    There is no delay: a new member is in the list as soon as they are saved. The
+    directory opens on **Status: Active**, so someone who still has to confirm their email
+    or be approved is hidden. Clear the **Status** filter, then check the chapter filter
+    and whether you are on a chapter's list instead of the organisation-wide one.
   </Accordion>
 
   <Accordion title="The New requests button never appears">
